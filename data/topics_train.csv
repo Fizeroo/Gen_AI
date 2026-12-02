@@ -1,0 +1,89 @@
+text,topic
+"Болит голова на высоте",health
+"Как проходит акклиматизация?",health
+"Тошнит после набора высоты",health
+"Какие симптомы у горной болезни?",health
+"При подъёме тяжело дышать",health
+"Какие признаки высотного отёка?",health
+"Кружится голова в лагере",health
+"Плохой сон после подъёма",health
+"Почему пропадает аппетит в горах?",health
+"Нужен ли день отдыха для акклиматизации?",health
+"My head hurts at altitude",health
+"I feel dizzy after gaining elevation",health
+"What are the symptoms of altitude sickness?",health
+"How long does acclimatization take?",health
+"I feel nauseous at high camp",health
+"Shortness of breath after ascent",health
+"Trouble sleeping at altitude",health
+"What causes mountain sickness?",health
+"Бийиктикте башым ооруп жатат",health
+"Тоого чыкканда дем алуу кыйын",health
+"Бийиктик оорусунун белгилери кандай?",health
+"Акклиматизация канча күнгө созулат?",health
+"Нужен ли пропуск в пограничную зону?",permits_border
+"Где оформить разрешение на въезд?",permits_border
+"Как получить визу иностранцу?",permits_border
+"Какие документы нужны на границе?",permits_border
+"Нужен ли паспорт на КПП?",permits_border
+"Сколько действует пограничный пропуск?",permits_border
+"Правила въезда в национальный парк",permits_border
+"Где согласовать посещение заповедника?",permits_border
+"Как подать заявку на разрешение?",permits_border
+"Кто проверяет документы у границы?",permits_border
+"Where do I apply for a border permit?",permits_border
+"Do hikers need a visa?",permits_border
+"Which documents are checked at the checkpoint?",permits_border
+"Is a passport required at the border?",permits_border
+"Entry rules for foreign tourists",permits_border
+"How long is the park permit valid?",permits_border
+"Permission to visit a restricted area",permits_border
+"How to register for a border pass",permits_border
+"Чек арага уруксат керекпи?",permits_border
+"Чек арада кайсы документтер керек?",permits_border
+"Визаны кантип алам?",permits_border
+"Паркка кирүүгө уруксат керекпи?",permits_border
+"Прогноз погоды на перевале",weather_safety
+"Как узнать о штормовом предупреждении?",weather_safety
+"Где посмотреть лавинный бюллетень?",weather_safety
+"Сильный ветер на гребне",weather_safety
+"Что делать при грозе?",weather_safety
+"Где искать предупреждения о снегопаде?",weather_safety
+"Температура ночью в лагере",weather_safety
+"Как сообщить спасателям об аварии?",weather_safety
+"Опасен ли маршрут при тумане?",weather_safety
+"Какая погода ожидается в горах?",weather_safety
+"Weather forecast for the pass",weather_safety
+"Is there a storm warning?",weather_safety
+"How strong will the wind be?",weather_safety
+"How do I contact mountain rescue?",weather_safety
+"Avalanche bulletin for the valley",weather_safety
+"Thunderstorms near the ridge",weather_safety
+"Will it snow overnight?",weather_safety
+"Where are emergency alerts published?",weather_safety
+"Аба ырайы кандай болот?",weather_safety
+"Катуу шамал болобу?",weather_safety
+"Кар көчкү коркунучу барбы?",weather_safety
+"Куткаруучуларга кантип чалсам болот?",weather_safety
+"Какие ботинки взять в поход?",gear_route
+"Какое снаряжение подготовить?",gear_route
+"Что взять из одежды для восхождения?",gear_route
+"Где начинается тропа?",gear_route
+"Карта маршрута до озера",gear_route
+"Как выбрать спальник и палатку?",gear_route
+"Нужны ли кошки на ледник?",gear_route
+"Как собрать рюкзак?",gear_route
+"Сколько километров до стоянки?",gear_route
+"Где найти описание маршрута?",gear_route
+"What gear should I pack?",gear_route
+"Which boots are good for this hike?",gear_route
+"Where is the trailhead?",gear_route
+"Is there a map of the route?",gear_route
+"Do I need crampons for the glacier?",gear_route
+"What clothes should I bring?",gear_route
+"How long is the trail to camp?",gear_route
+"Choosing a tent and sleeping bag",gear_route
+"Жүрүшкө эмне алып барсам болот?",gear_route
+"Кайсы бут кийим ылайыктуу?",gear_route
+"Маршруттун картасы барбы?",gear_route
+"Чыйыр кайдан башталат?",gear_route

@@ -1,0 +1,17 @@
+text,topic
+"После подъёма болит голова и тошнит",health
+"Сколько дней выделить на акклиматизацию?",health
+"Could dizziness be altitude sickness?",health
+"Бийиктикте дем алуу оор болуп жатат",health
+"Хочу получить пропуск для приграничного района",permits_border
+"Пропустят ли через КПП без паспорта?",permits_border
+"Does my border permit cover this valley?",permits_border
+"Чек арадан өтүүгө кайсы кагаз керек?",permits_border
+"Ожидается ли на перевале снегопад?",weather_safety
+"Где найти прогноз силы ветра?",weather_safety
+"Will a thunderstorm reach base camp?",weather_safety
+"Эртең аба ырайы өзгөрөбү?",weather_safety
+"Понадобится ли тёплый спальник?",gear_route
+"Какую одежду положить в рюкзак?",gear_route
+"Can I see the hiking trail on a map?",gear_route
+"Кайсы бут кийим менен барам?",gear_route

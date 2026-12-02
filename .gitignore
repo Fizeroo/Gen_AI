@@ -1,3 +1,16 @@
-.env
 .venv/
+.worktrees/
 __pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.rag-cache/
+.local-models/
+/.verify-clone/
+/docs/
+/evaluation.json
+/data/members.csv
+/data/peaks.csv
+*.gguf
+.env
+*.zip
+*.log
