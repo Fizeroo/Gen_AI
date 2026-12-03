@@ -8,6 +8,7 @@ Raw CSVs are never read at runtime.
 
 import json
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import numpy as np
 import pandas as pd
@@ -122,7 +123,7 @@ def _curve_chart(frame, age):
 
 
 def _reliability_chart(models):
-    names = [n for n in ("shipped_forest", "refit_forest", "logistic_regression") if n in models]
+    names = [n for n in ("refit_forest", "logistic_regression") if n in models]
     datasets = [{"source": pd.DataFrame(models[n]["calibration_bins"])[["mean_predicted", "observed", "n"]]}
                 for n in names]
     series = [{"type": "line", "name": "Идеальная калибровка", "data": [[0, 0], [1, 1]],
@@ -158,12 +159,12 @@ def _audit_section(audit, profile):
                f"({split['imputed_median_age']:.0f} лет) у {_n(split['test_missing_age'])} тестовых строк.")
     rows = [{"Модель": MODEL_RU[name], "ROC-AUC": m["roc_auc"], "Brier": m["brier"],
              "Brier skill": m["brier_skill_vs_base_rate"], "ECE": m["ece"]}
-            for name, m in split["models"].items()]
+            for name, m in split["models"].items() if name != "shipped_forest"]
     st.dataframe(pd.DataFrame(rows), hide_index=True,
                  column_config={k: st.column_config.NumberColumn(format="%.3f")
                                 for k in ("ROC-AUC", "Brier", "Brier skill", "ECE")})
-    st.caption("Brier и ECE: меньше — лучше. Как обучался лес в приложении, не задокументировано; "
-               "если тестовые экспедиции попали в его обучение, его метрики завышены.")
+    st.caption("Меньший Brier или ECE означает меньшую ошибку на этом разбиении. "
+               "Сравнение использует модели, заново обученные на одной обучающей части.")
     _reliability_chart(split["models"])
 
     st.markdown("**Насколько сравнимы реальные участники**")
@@ -200,14 +201,15 @@ def _rag_section(profile, with_oxygen, without_oxygen):
     result = saved[1]
     with st.chat_message("assistant"):
         if result["status"] == "ok":
-            st.write(f"Для профиля на **{height} м** лес даёт около **{_pct(with_oxygen)}** "
+            st.write(f"Для профиля на **{height} м** в **{profile[-1]} лет** лес даёт около **{_pct(with_oxygen)}** "
                      f"с кислородом и **{_pct(without_oxygen)}** без. Это историческое сравнение. "
                      "Высота ночёвки — отдельный параметр при планировании акклиматизации.")
             st.write(result["answer"])
             for source in result["sources"]:
                 with st.expander(source["title"]):
                     st.text(source["excerpt"])
-                    st.link_button("Открыть источник", source["url"])
+                    if urlsplit(source["url"]).scheme in {"http", "https"}:
+                        st.link_button("Открыть источник", source["url"])
         elif result["status"] == "no_answer":
             st.info("В документах не найдено подтверждение для ответа.")
         else:

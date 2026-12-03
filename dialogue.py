@@ -67,13 +67,14 @@ _MONTH_NUMBER = {name: n for n, (name, _) in enumerate(_MONTHS, 1)}
 _EXPERIENCE = [
     ("some", r"не новичок|not (?:a )?(?:beginner|novice)|немного опыт|небольшой опыт|"
              r"несколько раз|some experience|a few hikes|a little experience"),
-    ("novice", r"новичок|новичк|впервые|в первый раз|первый поход|без опыта|нет опыта|опыта нет|"
+    ("novice", r"новичок|новичк|впервые|первый раз|первый поход|без опыта|нет опыта|опыта нет|"
                r"никогда не ходил|биринчи жолу|тажрыйбам жок|beginner|novice|first[\s-]time|first hike|never hiked|no experience"),
     ("experienced", r"опытн|большой опыт|experienced|lots of experience"),
 ]
 _COMPANIONS = [
     ("parents", r"родител|с мамой|с папой|parents|with my mother|with my father"),
-    ("children", r"с детьми|с ребенком|с ребёнком|с сыном|с дочк|с дочерью|\bдетьми\b|\bдетей\b|\bреб[её]нка\b|\bkids?\b|children|my son|my daughter"),
+    ("children", r"с детьми|с ребенком|с ребёнком|с сыном|с дочк|с дочерью|\bдетьми\b|\bдетей\b|"
+                 r"\bреб[её]нка\b|балдар(?:ым)?\s+менен|\bkids?\b|children|my son|my daughter"),
     ("partner", r"с женой|с мужем|с девушкой|с парнем|вдвоём|вдвоем|with my (?:wife|husband|partner|girlfriend|boyfriend)"),
     ("friends", r"с друз|с другом|с подруг|friends?\b"),
     ("group", r"группой|в группе|компанией|\bgroup\b"),
@@ -117,6 +118,8 @@ def _last(patterns, text):
     best = None
     for value, pattern in patterns:
         for match in re.finditer(pattern, text, re.IGNORECASE):
+            if re.search(r"\b(?:не|not)\s+(?:(?:в|на|on|in)\s+)?$", text[:match.start()], re.I):
+                continue
             # Strictly later wins; on ties the earlier-listed (more specific) pattern is kept.
             if best is None or match.end() > best[0]:
                 best = (match.end(), value, match)
@@ -139,7 +142,7 @@ def _duration(text):
                 best = (match.end(), value)
     if best:
         return best[1]
-    reversed_hours = re.search(r"час(?:а|ов)?\s+" + _NUMBER, text, re.I)
+    reversed_hours = re.search(r"час(?:а|ов)?\s+(?:на\s+)?" + _NUMBER, text, re.I)
     if reversed_hours:
         value = reversed_hours.group(1).casefold()
         count = int(value) if value.isdigit() else _NUM.get(value)
@@ -315,7 +318,9 @@ def build_plan(slots, lang="ru"):
     if lang == "en":
         goal = ("Consider the short marked walk from Alplager toward Broken Heart rock."
                 if known else "Ask the local visitor centre for a short marked out-and-back walk.")
-        checks = "Confirm the exact trail and turnaround point, conditions and return transport. Check whether your time includes travel."
+        checks = "Confirm trail access, the latest forecast, turnaround point and transport. Check whether your time includes travel."
+        if not known:
+            checks += " The sources do not establish a specific route for this place."
         if winter:
             checks += " Ask specifically about snow and ice."
         if family:
@@ -326,8 +331,10 @@ def build_plan(slots, lang="ru"):
         goal = ("Рассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». "
                 "Если времени или сил мало, развернитесь раньше."
                 if known else "Уточните у местного визит-центра короткую маркированную прогулку туда и обратно.")
-        checks = ("Подтвердите доступ к конкретной тропе, её состояние и обратный транспорт. "
+        checks = ("Подтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. "
                   "Уточните, входит ли дорога в отведённое время.")
+        if not known:
+            checks += " В источниках нет подтверждённого маршрута для этого места."
         if winter:
             checks += " Отдельно спросите про снег и лёд."
         if family:
@@ -348,13 +355,14 @@ def build_plan(slots, lang="ru"):
 
 # ---------------------------------------------------------------- direct questions
 _PAY_METHOD = re.compile(r"как\s+(?:там\s+)?(?:оплат|оплач|плат)|принима\w*\s+налич|"
-                         r"можно ли\s+(?:оплат|карт)|how\s+.*\bpay\b|cash or card", re.I)
+                         r"можно ли\s+(?:оплат|карт)|налич\w*.*(?:плат|вход)|how\s+.*\bpay\b|cash or card", re.I)
+_ENTRY_PRICE = re.compile(r"сколько стоит вход|how much.*(?:entry|entrance)", re.I)
 _LIVE = re.compile(r"прогноз|погод\w*.*(?:сегодня|завтра|на следующ)|"
                    r"(?:троп\w*|маршрут\w*).*(?:открыт|закрыт|сегодня)|"
                    r"weather.*(?:today|tomorrow|next)|forecast|trail.*(?:open|closed)", re.I)
 _VAGUE = re.compile(r"^(?:ну как там|что мне делать|помоги|any advice|help me)[?! .]*$", re.I)
-_NARROW = re.compile(r"^\s*(?:что взять|как оплат|как добрат|как доех|сколько стоит|"
-                     r"what (?:should i|to) (?:bring|pack)|how (?:do i|to) (?:pay|get))", re.I)
+_NARROW = re.compile(r"что взять|как оплат|как добрат|как доех|сколько стоит|кафе\s+барбы|есть ли.*кафе|"
+                     r"what (?:should i|to) (?:bring|pack)|how (?:do i|to) (?:pay|get)", re.I)
 _BROAD = re.compile(r"спланир|состав\w*.*план|перв\w*.*поход|как.*впервые|"
                     r"plan\b|itinerary|first.*hike", re.I)
 
@@ -372,6 +380,10 @@ def _ask(text, state, ask_docs):
         question = f"{question} ({context})"
     elif location and location.casefold() not in question.casefold():
         question += f" ({location})"
+    price_snapshot = _ENTRY_PRICE.search(text) and (location == ALA_ARCHA or ALA_ARCHA in question)
+    if price_snapshot:
+        question += (" (published price snapshot)" if state["lang"] == "en"
+                     else " (по сохранённой памятке)")
     trace = []
     kwargs = {"trace": trace, "timings": timings}
     if scoped:
@@ -382,6 +394,9 @@ def _ask(text, state, ask_docs):
     if scoped and not location and answer and result.get("status") == "ok":
         prefix = "For Ala-Archa, " if state["lang"] == "en" else "Если речь об Ала-Арче, "
         answer = prefix + answer[0].lower() + answer[1:]
+    if price_snapshot and answer and result.get("status") == "ok":
+        answer += (" Verify the current price with the park." if state["lang"] == "en"
+                   else " Перед поездкой проверьте действующую цену у парка.")
     return {**result, "answer": answer, "plan": "", **routing, "topic": topic,
             "classified_topic": routing["topic"],
             "timings": {key: round(value, 3) for key, value in timings.items()},
@@ -458,8 +473,11 @@ def respond(text, state=None, *, ask_docs=None):
         return _reply(state, _ASK[state["lang"]]["location"], "clarify")
     old_location = state["slots"]["location"]
     if found.get("location") and old_location and found["location"] != old_location:
-        for key in ("duration", "when", "companions", "preferences"):
-            state["slots"][key] = [] if key in ("companions", "preferences") else None
+        alternative = re.search(r"может лучше|всё-таки|все-таки|instead|what about", text, re.I)
+        state["slots"]["preferences"] = []
+        if not alternative:
+            for key in ("duration", "when", "companions"):
+                state["slots"][key] = [] if key == "companions" else None
         state["selected"] = None
     in_planning = bool(pending) or state["goal"] == "plan"
     changes, updated = [], []
@@ -483,7 +501,8 @@ def respond(text, state=None, *, ask_docs=None):
             state["slots"][slot] = value
 
     # A question is answered directly unless it corrects the plan being built ("А если в августе?").
-    if _PAY_METHOD.search(text) or (is_question and not plan_intent and not (updated and in_planning)):
+    if _PAY_METHOD.search(text) or (is_question and (_NARROW.search(text) or
+            (not plan_intent and not (updated and in_planning)))):
         state["pending"] = None
         return {**_ask(text, state, ask_docs), "state": state}
     if not (plan_intent or found or state["goal"] == "plan"):
