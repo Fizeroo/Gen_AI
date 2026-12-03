@@ -87,3 +87,55 @@ text,topic
 "Кайсы бут кийим ылайыктуу?",gear_route
 "Маршруттун картасы барбы?",gear_route
 "Чыйыр кайдан башталат?",gear_route
+"После быстрого восхождения появилась одышка",health
+"Может ли на высоте начаться рвота?",health
+"Does a loss of appetite indicate mountain sickness?",health
+"Persistent vomiting at high elevation",health
+"Бийикте жүрөгүм айланып кусуп жатам",health
+"Өргө чыкканда демим кыстыгып калды",health
+"Бийик тоодо баш айлануу эмнеден болот?",health
+"Укачивание и слабость после подъёма",health
+"Какие бумаги нужны для въезда в закрытую зону?",permits_border
+"Нужно ли предъявлять паспорт при пересечении границы?",permits_border
+"Do foreign visitors need authorization to enter the reserve?",permits_border
+"Can a visitor cross the frontier with an ID card?",permits_border
+"Чек ара бекетинен өтүш үчүн уруксат кагазы керек",permits_border
+"Чет өлкөлүктөргө виза талап кылынабы?",permits_border
+"Корукка кирүүгө уруксатты кайдан алса болот?",permits_border
+"Как оценить риск схода лавин после снегопада?",weather_safety
+"На горном хребте сверкает молния",weather_safety
+"Will there be lightning near the summit?",weather_safety
+"High avalanche risk after fresh snow",weather_safety
+"Is heavy rain expected on the ridge?",weather_safety
+"Ашууда кар жаайбы?",weather_safety
+"Тоодо чагылган түшсө эмне кылабыз?",weather_safety
+"Эртең тоодо шамал күчөйбү?",weather_safety
+"Где найти GPS-трек этого маршрута?",gear_route
+"Нужны ли треккинговые палки для подъёма?",gear_route
+"Are trekking poles useful on steep descents?",gear_route
+"Where can I download a GPX track?",gear_route
+"Тоого жеңил чатыр алып чыгайынбы?",gear_route
+"Чатыр менен уктоочу капты кантип тандайм?",gear_route
+"Жөө жүрүш үчүн таяк керекпи?",gear_route
+"Көлгө барчу жолдун картасын кайдан табам?",gear_route
+"Как приготовить суп на ужин?",out_of_scope
+"Сколько варить картошку?",out_of_scope
+"Кто автор этого романа?",out_of_scope
+"Что почитать на выходных?",out_of_scope
+"Как поменять пароль на телефоне?",out_of_scope
+"Когда открывается музей?",out_of_scope
+"Как перевести деньги на карту?",out_of_scope
+"How do I cook pasta?",out_of_scope
+"What can I make for dinner?",out_of_scope
+"Who is the author of that book?",out_of_scope
+"Can you recommend a good novel?",out_of_scope
+"How do I reset my password?",out_of_scope
+"Where can I buy concert tickets?",out_of_scope
+"What is the capital of Japan?",out_of_scope
+"Кечки тамакка эмне жасасам болот?",out_of_scope
+"Картошканы кантип бышырам?",out_of_scope
+"Бул романдын автору ким?",out_of_scope
+"Кандай китеп окууну сунуштайсың?",out_of_scope
+"Телефондун сырсөзүн кантип алмаштырам?",out_of_scope
+"Музей качан ачылат?",out_of_scope
+"Концертке билетти кайдан сатып алам?",out_of_scope

@@ -45,6 +45,13 @@ _GLOSSARY = {
     "спасат": "rescue", "спуск": "descent descend", "спуст": "descent descend",
     "срочн": "urgent immediate mandatory", "трек": "trek trekking hike trail",
     "въезд": "entry", "гид": "guide",
+    "бийиктик": "altitude elevation высота", "оору": "illness sickness болезнь",
+    "башым": "headache головная боль", "демиг": "breathlessness одышка",
+    "уруксат": "permit разрешение пропуск", "чек": "border граница",
+    "аба": "weather погода", "ырай": "weather forecast погода",
+    "кийим": "clothes gear одежда", "жабдык": "gear equipment снаряжение",
+    "куткар": "rescue спасатели", "кычкылтек": "oxygen кислород",
+    "төлө": "payment оплата", "кире": "entry вход", "жол": "trail route тропа",
 }
 
 

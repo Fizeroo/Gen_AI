@@ -24,6 +24,8 @@ The example uses the default aliases. Replace them with the IDs your server repo
 
 The in-memory index rebuilds when indexed text or citation metadata changes, or when the embedding model ID, embedding prefix, or endpoint changes. Concurrent requests for the same cold index share one build. The chat ID is read on each request.
 
+Identical questions can reuse the generated search phrases and the last verified answer in memory. The answer key includes the model, response language and exact ranked passages. Refusals and technical errors do not enter the answer cache. The cache clears when the process restarts, so restart it after swapping a local model under the same ID.
+
 ## Evaluation and provenance
 
 `gold.csv` preserves all 20 original questions. The evaluator routes each input through the trained classifier, records status, links, and timing, exits nonzero on a status or expected-link mismatch, and saves generated answers for manual review. Review semantic support and every citation separately. The gear question's accepted sources allow a navigation answer or a packing answer from the mountain safety article.

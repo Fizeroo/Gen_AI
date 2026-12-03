@@ -83,6 +83,7 @@ class HikingDialogueTests(unittest.TestCase):
         self.assertFalse(reply["plan"])
         backend.assert_called_once()
         self.assertNotIn("passages", backend.call_args.kwargs)
+        self.assertNotIn("answer_language", backend.call_args.kwargs)
         reply = respond("Как оплачивается вход?", ask_docs=backend)
         self.assertEqual(reply["topic"], "permits")
         passages = backend.call_args.kwargs["passages"]
@@ -115,6 +116,97 @@ class HikingDialogueTests(unittest.TestCase):
         self.assertEqual(reply["status"], "plan")
         self.assertIn("Broken Heart", reply["plan"])
         self.assertIn("Saturday, December 5", reply["card"]["date"])
+
+    def test_kyrgyz_greeting_clarifier_and_printable_plan(self, _):
+        backend = Mock()
+        greeting = respond("Саламатсызбы!", ask_docs=backend)
+        self.assertEqual(greeting["status"], "clarify")
+        self.assertEqual(greeting["state"]["lang"], "ky")
+        first = respond("Ала-Арчага биринчи жолу баргым келет", greeting["state"], ask_docs=backend)
+        self.assertEqual(first["status"], "clarify")
+        self.assertIn("Канча убактыңыз бар", first["answer"])
+        self.assertTrue(first["sources"])
+        hours = respond("Үч саат", first["state"], ask_docs=backend)
+        self.assertEqual(hours["state"]["pending"], "when")
+        self.assertIn("Качан барасыз", hours["answer"])
+        reply = respond("Ишембиде балдарым менен", hours["state"], ask_docs=backend)
+        self.assertEqual(reply["status"], "plan")
+        self.assertEqual(reply["state"]["lang"], "ky")
+        self.assertEqual(reply["state"]["slots"]["companions"], ["children"])
+        card = reply["card"]
+        self.assertEqual(card["route"]["id"], "broken_heart")
+        self.assertEqual(card["date"], "ишемби, 5-декабрь")
+        self.assertIn("Жөө жүрүш планы", reply["plan"])
+        self.assertIn("1,5 саат", reply["plan"])
+        self.assertIn('lang="ky"', card_html(card))
+        backend.assert_not_called()
+
+    def test_kyrgyz_live_question_keeps_plan_date(self, _):
+        backend = Mock()
+        planned = respond("Ала-Арчага жарым күнгө ишембиде барам", ask_docs=backend)
+        self.assertEqual(planned["status"], "plan")
+        reply = respond("Аба ырайы бүгүн кандай?", planned["state"], ask_docs=backend)
+        self.assertEqual(reply["status"], "no_answer")
+        self.assertIn("аба ырайын", reply["answer"])
+        self.assertEqual(reply["state"]["slots"]["when"], "saturday")
+        backend.assert_not_called()
+
+    @patch("dialogue.classify", return_value={"topic": "gear", "confidence": 0.7})
+    def test_kyrgyz_questions_use_the_relevant_park_passage(self, classify, _):
+        planned = respond("Ала-Арчага баргым келет")
+        calls = []
+
+        def backend(question, topic, **kwargs):
+            calls.append((question, topic, kwargs))
+            return {"status": "ok", "answer": "Парктын маалыматы.", "sources": kwargs["passages"]}
+
+        for question, key, topic in (
+            ("Карта менен төлөсө болобу", "entry", "permits"),
+            ("Кантип барсам болот", "transport", "gear"),
+            ("Эмне алып барыш керек?", "visit", "gear"),
+            ("Кайсы чыйыр жеңил?", "trails", "gear"),
+        ):
+            with self.subTest(question=question):
+                reply = respond(question, planned["state"], ask_docs=backend)
+                self.assertEqual(reply["status"], "ok")
+                self.assertFalse(reply["plan"])
+                self.assertEqual(reply["topic"], topic)
+                self.assertEqual(calls[-1][2]["answer_language"], "ky")
+                source = dialogue.guide()[key]
+                self.assertEqual(calls[-1][2]["passages"],
+                                 [{**source, "excerpt": source.get("excerpt_ky", source["excerpt"])}])
+        self.assertEqual(len(calls), 4)
+
+    @patch("dialogue.classify", return_value={"topic": "gear", "confidence": 0.7})
+    def test_scoped_errors_do_not_retry_against_archive(self, classify, _):
+        for question, key in (
+            ("Кирүү акысы канча?", "entry"),
+            ("Как оплачивается вход?", "entry"),
+            ("Which bus goes to Ala-Archa?", "transport"),
+        ):
+            with self.subTest(question=question):
+                backend = Mock(return_value={"status": "error", "answer": "Backend error.", "sources": []})
+                reply = respond(question, ask_docs=backend)
+                self.assertEqual(reply["status"], "error")
+                backend.assert_called_once()
+                source = dialogue.guide()[key]
+                excerpt = (source.get("excerpt_ky", source["excerpt"]) if reply["state"]["lang"] == "ky"
+                           else source["excerpt"])
+                self.assertEqual(backend.call_args.kwargs["passages"], [{**source, "excerpt": excerpt}])
+                if key == "transport":
+                    self.assertNotIn("answer_language", backend.call_args.kwargs)
+
+    @patch("dialogue.classify", return_value={"topic": "permits", "confidence": 0.7})
+    def test_kyrgyz_tariff_after_retrieval_miss_keeps_date_notice(self, classify, _):
+        backend = Mock(side_effect=[{"status": "no_answer", "answer": "", "sources": []},
+                                    {"status": "ok", "answer": "Кирүү акысы 250 сом.", "sources": []}])
+        reply = respond("Ала-Арчага кирүү акысы канча?", ask_docs=backend)
+        self.assertEqual(reply["status"], "ok")
+        self.assertEqual(backend.call_count, 2)
+        self.assertTrue(all(call.kwargs["answer_language"] == "ky" for call in backend.call_args_list))
+        self.assertNotIn("passages", backend.call_args.kwargs)
+        self.assertIn("2026-жылдын 11-июнундагы", reply["answer"])
+        self.assertIn("Азыркы бааны парктан тактаңыз", reply["answer"])
 
 
 if __name__ == "__main__":

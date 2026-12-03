@@ -10,6 +10,7 @@ TOPIC_MAP = {
     "permits_border": "permits",
     "weather_safety": "weather",
     "gear_route": "gear",
+    "out_of_scope": "out_of_scope",
 }
 TOPIC_LABELS = {
     "health": "Высота и здоровье",
@@ -46,8 +47,9 @@ def classify(text):
     probabilities = model.predict_proba([text.strip()])[0]
     first, second, *_ = probabilities.argsort()[::-1]
     confidence = float(probabilities[first])
+    topic = str(model.classes_[first])
     certain = confidence >= 0.40 and confidence - probabilities[second] >= 0.10
-    return {"topic": str(model.classes_[first]) if certain else None,
+    return {"topic": topic if certain and topic in TOPIC_LABELS else None,
             "confidence": confidence}
 
 

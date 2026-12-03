@@ -29,7 +29,8 @@ REQUIRED = ("location", "duration", "when")
 ALA_ARCHA = "Ала-Арча"
 PAYMENT = re.compile(
     r"сом(?:ов|а)?\b|оплат|тариф|билет|стоимост|бесплатн|цен[аыу]|деньг|сколько стоит|"
-    r"\bqr\b|price|\bfees?\b|ticket|\bcosts?\b|\bpay|budget|бюджет|дешев|\bдорого\b", re.IGNORECASE)
+    r"\bqr\b|price|\bfees?\b|ticket|\bcosts?\b|\bpay|budget|бюджет|дешев|\bдорого\b|"
+    r"төлө|төлөм|акысы|баасы|канча\s+сом|бекер", re.IGNORECASE)
 
 
 def _today():
@@ -40,17 +41,21 @@ def _today():
 _NUM = {"один": 1, "одна": 1, "два": 2, "две": 2, "пару": 2, "пара": 2, "три": 3, "четыре": 4,
         "пять": 5, "шесть": 6, "one": 1, "a": 1, "two": 2, "couple of": 2, "a couple of": 2,
         "three": 3, "four": 4, "five": 5, "six": 6}
-_NUMBER = r"\b(\d+|один|одна|два|две|пару|пара|три|четыре|пять|шесть|one|two|a couple of|couple of|three|four|five|six)"
+_NUM.update(бир=1, эки=2, үч=3, төрт=4, беш=5, алты=6)
+_NUMBER = r"\b(\d+|" + "|".join(word for word in _NUM if word != "a") + ")"
 _DURATION = [
+    (re.compile(_NUMBER + r"[\s-]*саат", re.I), "h"),
+    (re.compile(_NUMBER + r"[\s-]*күн", re.I), "d"),
     (re.compile(_NUMBER + r"[\s-]*(?:час(?:а|ов)?|ч\b|hours?|hrs?\b|h\b)", re.I), "h"),
     (re.compile(_NUMBER + r"[\s-]*(?:дн(?:я|ей)|день|сут(?:ки|ок)|days?\b)", re.I), "d"),
-    (re.compile(r"пол[\s-]*дня|half[\s-]*(?:a[\s-]*)?day", re.I), "half_day"),
+    (re.compile(r"пол[\s-]*дня|half[\s-]*(?:a[\s-]*)?day|жарым\s+күн", re.I), "half_day"),
     (re.compile(r"(?:на|один|целый|весь)\s+день|однодневн|day[\s-]*trip|full[\s-]*day|whole day", re.I), "1d"),
-    (re.compile(r"с\s+ночёвк|с\s+ночевк|overnight", re.I), "2d"),
+    (re.compile(r"с\s+ночёвк|с\s+ночевк|overnight|түнөп", re.I), "2d"),
+    (re.compile(r"\b(?:толук|бүт)\s+күн", re.I), "1d"),
 ]
 _MONTHS = [
     ("january", r"январ|january"), ("february", r"феврал|february"), ("march", r"\bмарт|march"),
-    ("april", r"апрел|april"), ("may", r"\bма[йяе]\b|майск|\bin may\b|\bmay \d"), ("june", r"июн|june"),
+    ("april", r"апрел|april"), ("may", r"\bма[йяе]\b|майск|\bмайда\b|\bin may\b|\bmay \d"), ("june", r"июн|june"),
     ("july", r"июл|july"), ("august", r"август|august"), ("september", r"сентябр|september"),
     ("october", r"октябр|october"), ("november", r"ноябр|november"), ("december", r"декабр|december"),
 ]
@@ -61,56 +66,63 @@ _SEASONS = [
 _RELATIVE = [("today", r"сегодня|today"), ("tomorrow", r"завтра|tomorrow"),
              ("saturday", r"суббот|saturday|ишемби"), ("sunday", r"воскресень|sunday|жекшемби"),
              ("weekend", r"выходн|weekend"), ("next_week", r"следующей неделе|next week")]
+_SEASONS += [("winter", r"\bкыш(?:ында)?\b"), ("spring", r"\bжаз(?:ында)?\b"),
+             ("summer", r"\bжай(?:ында)?\b"), ("autumn", r"\bкүз(?:үндө)?\b")]
+_RELATIVE += [("today", r"\bбүгүн\b"), ("tomorrow", r"\bэртең\b"),
+              ("weekend", r"дем алыш"), ("next_week", r"келерки апта|кийинки апта")]
 _SEASON_OF_MONTH = {12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring",
                     6: "summer", 7: "summer", 8: "summer", 9: "autumn", 10: "autumn", 11: "autumn"}
 _MONTH_NUMBER = {name: n for n, (name, _) in enumerate(_MONTHS, 1)}
 _EXPERIENCE = [
-    ("some", r"не новичок|not (?:a )?(?:beginner|novice)|немного опыт|небольшой опыт|"
+    ("some", r"бир аз тажрыйба|не новичок|not (?:a )?(?:beginner|novice)|немного опыт|небольшой опыт|"
              r"несколько раз|some experience|a few hikes|a little experience"),
     ("novice", r"новичок|новичк|впервые|первый раз|первый поход|без опыта|нет опыта|опыта нет|"
-               r"никогда не ходил|биринчи жолу|тажрыйбам жок|beginner|novice|first[\s-]time|first hike|never hiked|no experience"),
-    ("experienced", r"опытн|большой опыт|experienced|lots of experience"),
+               r"никогда не ходил|биринчи жолу|тажрыйба\w* жок|башталгыч|beginner|novice|first[\s-]time|first hike|never hiked|no experience"),
+    ("experienced", r"тажрыйбалуу|опытн|большой опыт|experienced|lots of experience"),
 ]
 _COMPANIONS = [
-    ("parents", r"родител|с мамой|с папой|parents|with my mother|with my father"),
+    ("parents", r"ата-энем?\s+менен|родител|с мамой|с папой|parents|with my mother|with my father"),
     ("children", r"с детьми|с ребенком|с ребёнком|с сыном|с дочк|с дочерью|\bдетьми\b|\bдетей\b|"
                  r"\bреб[её]нка\b|балдар(?:ым)?\s+менен|\bkids?\b|children|my son|my daughter"),
     ("partner", r"с женой|с мужем|с девушкой|с парнем|вдвоём|вдвоем|with my (?:wife|husband|partner|girlfriend|boyfriend)"),
-    ("friends", r"с друз|с другом|с подруг|friends?\b"),
-    ("group", r"группой|в группе|компанией|\bgroup\b"),
-    ("dog", r"собак|\bdog\b"),
-    ("solo", r"\bодин(?!\s+(?:день|час|раз))\b|\bодна\b|в одиночку|\bсама?\b|\balone\b|\bsolo\b|by myself|on my own"),
+    ("friends", r"досум\s+менен|достор(?:ум)?\s+менен|с друз|с другом|с подруг|friends?\b"),
+    ("group", r"топ\s+менен|группой|в группе|компанией|\bgroup\b"),
+    ("dog", r"ит(?:им)?\s+менен|собак|\bdog\b"),
+    ("solo", r"\bжалгыз\b|\bодин(?!\s+(?:день|час|раз))\b|\bодна\b|в одиночку|\bсама?\b|\balone\b|\bsolo\b|by myself|on my own"),
 ]
 # Bare short replies are only meaningful as answers to the pending clarification.
 _PENDING_REPLIES = {
-    "experience": [("some", r"да|yes|есть|немного|a little|some"), ("novice", r"нет|no|none|нету|никакого"),
-                   ("experienced", r"большой|много|a lot|lots")],
-    "companions": [("solo", r"нет|никто|no|nobody|no one|none")],
-    "when": [("unknown", r"не знаю|любое|неважно|don'?t know|any ?time|whenever|not sure")],
+    "experience": [("some", r"да|yes|есть|немного|a little|some|ооба|бар|бир аз"),
+                   ("novice", r"нет|no|none|нету|никакого|жок"),
+                   ("experienced", r"большой|много|a lot|lots|көп")],
+    "companions": [("solo", r"нет|никто|no|nobody|no one|none|жок")],
+    "when": [("unknown", r"не знаю|любое|неважно|don'?t know|any ?time|whenever|not sure|билбейм|али белгисиз")],
 }
-_DONT_KNOW = re.compile(r"\W*(?:не знаю|не уверен\w*|любое|неважно|нет|don'?t know|not sure|any|no)\W*", re.I)
+_DONT_KNOW = re.compile(r"\W*(?:не знаю|не уверен\w*|любое|неважно|нет|don'?t know|not sure|any|no|билбейм|жок)\W*", re.I)
 _PREFERENCES = [
-    ("waterfall", r"водопад|waterfall"), ("glacier", r"ледник|glacier"), ("lake", r"озер|озёр|lake"),
+    ("waterfall", r"шаркыратма|водопад|waterfall"), ("glacier", r"мөңгү|ледник|glacier"), ("lake", r"\bкөл\w*|озер|озёр|lake"),
     ("cable_car", r"канатн|cable car|chairlift"), ("food", r"кафе|поесть|\bеда\b|\bfood\b|\bcafe\b|\beat\b"),
     ("quiet", r"без толп|тихо|спокойн|quiet|no crowds"), ("photo", r"фото|photo"),
     ("cost", PAYMENT.pattern),
 ]
 _LOCATIONS = [
     (ALA_ARCHA, r"ала[\s-]?арч|ala[\s-]?arch|alaarch"),
-    ("Ала-Куль", r"ала[\s-]?кул|ala[\s-]?kul"), ("Каракол", r"каракол|karakol"),
-    ("Иссык-Куль", r"иссык|issyk"), ("Сон-Куль", r"сон[\s-]?кул|son[\s-]?kul"),
-    ("Сары-Челек", r"сары[\s-]?челек|sary[\s-]?chelek"), ("Джети-Огуз", r"джети|jeti|djeti"),
-    ("Алтын-Арашан", r"алтын[\s-]?араш|altyn[\s-]?arash"), ("Чон-Кемин", r"чон[\s-]?кемин|chon[\s-]?kemin"),
-    ("Кель-Суу", r"кель[\s-]?суу|kel[\s-]?suu"),
+    ("Ала-Куль", r"ала[\s-]?к[уө]л|ala[\s-]?kul"), ("Каракол", r"каракол|karakol"),
+    ("Иссык-Куль", r"ысык[\s-]?көл|иссык|issyk"), ("Сон-Куль", r"соң[\s-]?көл|сон[\s-]?кул|son[\s-]?kul"),
+    ("Сары-Челек", r"сары[\s-]?челек|sary[\s-]?chelek"), ("Джети-Огуз", r"джети|жети[\s-]?өгүз|jeti|djeti"),
+    ("Алтын-Арашан", r"алтын[\s-]?араш|altyn[\s-]?arash"), ("Чон-Кемин", r"чо[нң][\s-]?кемин|chon[\s-]?kemin"),
+    ("Кель-Суу", r"(?:кель|көл)[\s-]?суу|kel[\s-]?suu"),
 ]
-_RESET = re.compile(r"^\s*(?:сброс|сбросить|начать заново|начнём заново|начнем заново|заново|reset|start over)\b", re.I)
+_RESET = re.compile(r"^\s*(?:сброс|сбросить|начать заново|начнём заново|начнем заново|заново|reset|start over|кайра башта\w*|башынан башта\w*)\b", re.I)
 _QUESTION = re.compile(
     r"\?|^\s*(?:сколько|можно ли|нужно ли|нужен ли|нужна ли|нужны ли|где|как|что|когда|какие|какой|какая|"
-    r"есть ли|почему|how|what|where|can|do|does|is|are|should|when|which|why)\b", re.I)
+    r"есть ли|почему|how|what|where|can|do|does|is|are|should|when|which|why)\b|"
+    r"\b(?:канча|кандай|кантип|качан|кайда|кайсы|эмне|болобу|керекпи|барбы|ачыкпы|жабыкпы|кабыл алабы)\b", re.I)
 _PLAN = re.compile(
     r"план|поход|сходить|пойти|погулять|прогул|трек|хайк|собира|хочу в горы|plan|hik(?:e|ing)|trek|"
-    r"itinerary|day out|go to|тоого чык|жөө жүр|кыдыр", re.I)
-_GREETING = re.compile(r"^\s*(?:привет|здравствуй\w*|добрый \w+|hi|hello|hey)\W*$", re.I)
+    r"itinerary|day out|go to|тоого чык|жөө жүр|кыдыр|баргым келет|барууну планда|барууга жардам|"
+    r"саякат|сейил|планда|план түз", re.I)
+_GREETING = re.compile(r"^\s*(?:привет|здравствуй\w*|добрый \w+|hi|hello|hey|салам|саламатсызбы|саламатсыздарбы)\W*$", re.I)
 
 
 def _last(patterns, text):
@@ -147,12 +159,6 @@ def _duration(text):
         value = reversed_hours.group(1).casefold()
         count = int(value) if value.isdigit() else _NUM.get(value)
         if count and 0 < count <= 30:
-            return f"{count}h"
-    kyrgyz_hours = re.search(r"(бир|эки|үч|төрт|беш|\d+)\s+саат", text, re.I)
-    if kyrgyz_hours:
-        value = kyrgyz_hours.group(1).casefold()
-        count = int(value) if value.isdigit() else dict(бир=1, эки=2, үч=3, төрт=4, беш=5)[value]
-        if 0 < count <= 30:
             return f"{count}h"
     return None
 
@@ -231,7 +237,7 @@ def _clean_state(state):
         clean["pending"] = state["pending"]
     if state.get("goal") == "plan":
         clean["goal"] = "plan"
-    if state.get("lang") in {"ru", "en"}:
+    if state.get("lang") in {"ru", "en", "ky"}:
         clean["lang"] = state["lang"]
     clean["selected"] = state.get("selected") if state.get("selected") in ROUTES else None
     return clean
@@ -241,20 +247,42 @@ def _missing(slots):
     return [slot for slot in REQUIRED if not slots[slot]]
 
 
+_KY_TEXT = re.compile(
+    r"[өүң]|\b(?:салам|саламатсызбы|саламатсыздарбы|канча|кантип|кандай|кайсы|кайда|качан|эмне|"
+    r"саат|жарым|ишемби|тажрыйба\w*|биринчи жолу|дем алыш|менен|жок|ооба|билбейм|"
+    r"болобу|барбы|ачыкпы|жабыкпы|керекпи|кабыл алабы|баргым келет|барам|барабыз|"
+    r"кайра башта\w*|башынан башта\w*|барууга|аба ырайы|башталгыч|кир\w* акысы)\b", re.I)
+_RU_TEXT = re.compile(r"\b(?:как|что|где|сколько|когда|хочу|давайте|привет|здравствуй\w*|"
+                      r"сегодня|завтра|час(?:а|ов)?|поход|суббот\w*)\b", re.I)
+
+
 def _lang(text, previous):
     latin = len(re.findall(r"[a-zA-Z]", text))
-    cyrillic = len(re.findall(r"[а-яА-ЯёЁ]", text))
-    return "en" if latin > cyrillic else "ru" if cyrillic > latin else previous
+    cyrillic = len(re.findall(r"[а-яёөүң]", text, re.I))
+    if _KY_TEXT.search(text):
+        return "ky"
+    if latin > cyrillic:
+        return "en"
+    if cyrillic > latin and (previous != "ky" or _RU_TEXT.search(text)):
+        return "ru"
+    return previous
 
 
 # ---------------------------------------------------------------- wording
 _LABELS = {
+    "ky": {"location": "жер", "duration": "узактыгы", "when": "качан", "experience": "тажрыйба",
+           "companions": "ким менен", "preferences": "каалоолор"},
     "ru": {"location": "место", "duration": "продолжительность", "when": "когда", "experience": "опыт",
            "companions": "компания", "preferences": "пожелания"},
     "en": {"location": "location", "duration": "duration", "when": "when", "experience": "experience",
            "companions": "companions", "preferences": "preferences"},
 }
 _ASK = {
+    "ky": {"location": "Кайда барууну пландап жатасыз? Парк тууралуу текшерилген маалымат Ала-Арча боюнча бар.",
+           "duration": "Канча убактыңыз бар (бир нече саат, жарым күн, бир күн же андан көп)?",
+           "when": "Качан барасыз? Күндү, айды же мезгилди айтыңыз (мисалы, «ишембиде» же «июлда»).",
+           "experience": "Тоого жөө чыгуу тажрыйбаңыз барбы (жок, бир аз же көп)?",
+           "companions": "Ким менен барасыз (жалгыз, достор, түгөй, балдар же топ менен)?"},
     "ru": {"location": "Куда планируете пойти? Проверенные сведения о парке в документах есть только для Ала-Арчи.",
            "duration": "Сколько времени у вас есть: несколько часов, полдня, целый день или несколько дней?",
            "when": "Когда планируете: месяц, время года или конкретный день (например, «в субботу», «в июле»)?",
@@ -267,6 +295,18 @@ _ASK = {
            "companions": "Who is coming: just you, friends, a partner, children or a group?"},
 }
 _VALUES = {
+    "ky": {"novice": "башталгыч", "some": "бир аз тажрыйба", "experienced": "тажрыйбалуу",
+           "solo": "жалгыз", "parents": "ата-эне менен", "children": "балдар менен", "partner": "түгөйү менен",
+           "friends": "достор менен", "group": "топ менен", "dog": "ит менен", "half_day": "жарым күн",
+           "winter": "кыш", "spring": "жаз", "summer": "жай", "autumn": "күз", "today": "бүгүн",
+           "tomorrow": "эртең", "weekend": "дем алыш", "saturday": "ишемби", "sunday": "жекшемби",
+           "next_week": "келерки апта", "unknown": "белгисиз", "waterfall": "шаркыратма", "glacier": "мөңгү",
+           "lake": "көл", "cable_car": "асма жол", "food": "тамак-аш", "quiet": "тынч жер",
+           "photo": "сүрөт", "cost": "баасы", "Иссык-Куль": "Ысык-Көл", "Сон-Куль": "Соң-Көл",
+           "Ала-Куль": "Ала-Көл", "Джети-Огуз": "Жети-Өгүз", "Кель-Суу": "Көл-Суу", "Чон-Кемин": "Чоң-Кемин",
+           "january": "январь", "february": "февраль", "march": "март", "april": "апрель",
+           "may": "май", "june": "июнь", "july": "июль", "august": "август", "september": "сентябрь",
+           "october": "октябрь", "november": "ноябрь", "december": "декабрь"},
     "ru": {"novice": "новичок", "some": "немного опыта", "experienced": "опытный", "solo": "один",
            "parents": "с родителями", "children": "с детьми", "partner": "с партнёром", "friends": "с друзьями", "group": "группа",
            "dog": "с собакой", "half_day": "полдня", "winter": "зима", "spring": "весна", "summer": "лето",
@@ -293,6 +333,8 @@ def _value(value, lang):
     match = re.fullmatch(r"(\d+)([hd])", value)
     if match:
         n, unit = int(match.group(1)), match.group(2)
+        if lang == "ky":
+            return f"{n} {'саат' if unit == 'h' else 'күн'}"
         if lang == "en":
             return f"{n} {'hour' if unit == 'h' else 'day'}{'' if n == 1 else 's'}"
         forms = ("час", "часа", "часов") if unit == "h" else ("день", "дня", "дней")
@@ -310,21 +352,26 @@ def guide():
 
 _MONTHS_GEN = ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа",
                "сентября", "октября", "ноября", "декабря")
-_WEEKDAYS = {"ru": ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"),
+_WEEKDAYS = {"ky": ("дүйшөмбү", "шейшемби", "шаршемби", "бейшемби", "жума", "ишемби", "жекшемби"),
+             "ru": ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"),
              "en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")}
 # Facts below restate data/ala_archa_sources.json["trails"]; keep the two in sync.
 ROUTES = {
     "broken_heart": {
+        "ky": ("«Сынган жүрөк» аскасы", "жеңил", "бир тарапка 1,2 км · 180–255 м өйдө · "
+               "парк убактысын көрсөткөн эмес · гиддин кереги жок"),
         "ru": ("Скала «Разбитое сердце»", "лёгкий", "1,2 км в одну сторону · набор 180–255 м · "
                                                   "время парк не приводит · гид не нужен"),
         "en": ("Broken Heart rock", "easy", "1.2 km one way · +180–255 m · no published time · no guide needed"),
         "hours": None},
     "tepshi": {
+        "ky": ("Тепши платосу", "жеңил", "бир тарапка 1,8–2 км · 260–420 м өйдө · барып келүү 3–4 саат"),
         "ru": ("Плато Тепши", "лёгкий", "1,8–2 км в одну сторону · набор 260–420 м · "
                                         "3–4 ч туда и обратно"),
         "en": ("Tepshi plateau", "easy", "1.8–2 km one way · +260–420 m · 3–4 h round trip"),
         "hours": (3, 4)},
     "ak_sai": {
+        "ky": ("Ак-Сай шаркыратмасы", "орточо", "бир тарапка 3,9–5 км · 700 м өйдө · барып келүү 4–6 саат"),
         "ru": ("Водопад Ак-Сай", "средний", "3,9–5 км в одну сторону · набор 700 м · 4–6 ч туда и обратно"),
         "en": ("Ak-Sai waterfall", "moderate", "3.9–5 km one way · +700 m · 4–6 h round trip"),
         "hours": (4, 6)},
@@ -346,10 +393,18 @@ def _date_label(when, lang, today=None):
         return _value(when, lang)
     if when == "weekend":
         sunday = day + timedelta(days=1)
+        if lang == "ky":
+            month = _value(_MONTHS[day.month - 1][0], lang)
+            if day.month != sunday.month:
+                month_end = _value(_MONTHS[sunday.month - 1][0], lang)
+                return f"дем алыш, {day.day}-{month} – {sunday.day}-{month_end}"
+            return f"дем алыш, {day.day}–{sunday.day}-{month}"
         if lang == "en":
             return f"weekend, {day.strftime('%B')} {day.day}–{sunday.day}"
         return f"выходные, {day.day}–{sunday.day} {_MONTHS_GEN[sunday.month - 1]}"
     weekday = _WEEKDAYS[lang][day.weekday()]
+    if lang == "ky":
+        return f"{weekday}, {day.day}-{_value(_MONTHS[day.month - 1][0], lang)}"
     if lang == "en":
         return f"{weekday}, {day.strftime('%B')} {day.day}"
     return f"{weekday}, {day.day} {_MONTHS_GEN[day.month - 1]}"
@@ -386,6 +441,48 @@ def _months_of(when):
 
 
 _CARD_TEXT = {
+    "ky": {
+        "heading": "Жөө жүрүш планы", "goal": "Жүрүштүн максаты", "compare": "Башка вариант",
+        "timeline": "Убакыт", "pack_title": "Ала турган буюмдар", "checks": "Жолго чыгардан мурун текшериңиз",
+        "missing": "Тактай турган нерселер", "sources": "Булактар",
+        "unknown_place": "Текшерилген материалдарда «{place}» боюнча чыйырлар сүрөттөлгөн эмес. "
+                         "Жергиликтүү маалымат борборунан же гидден барып келүүгө ылайыктуу кыска, "
+                         "белгиленген чыйырды сураңыз.",
+        "travel_out": "Бишкектен парктын өткөрмө бекетине чейин автоунаа же такси менен 40–50 мүнөт",
+        "walk_split": "Альплагерден жөө жүрүү. Сиздеги {total} барып келүү убактысын камтыса, "
+                      "болжол менен {walk} калат. Жолго өзүнчө убакыт бөлсөңүз, толук {total} бар.",
+        "walk_full": "Альплагерден бөлгөн убактыңыздын чегинде жөө жүрүңүз",
+        "turn": "Жөө жүрүүгө бөлгөн убакыттын жарымы өткөндө, көздөгөн жерге жетпесеңиз да кайра кайтыңыз",
+        "travel_back": "Бишкекке кайтуу 40–50 мүнөт",
+        "pack": ["Суу", "Жылуу кийим, анткени бийикте салкыныраак болот",
+                 "Калпак, күндөн коргоочу көз айнек жана крем", "Чыйырга ылайыктуу бут кийим"],
+        "ticks": "Кенеден коргоочу каражат (кене энцефалити апрелден сентябрга чейин көбүрөөк кездешет)",
+        "forecast": "Жүрүш күнүнө ({date}) карата жаңы аба ырайы божомолун караңыз",
+        "office": "Чыйырдын абалын парк кеңсесинен сураңыз. Дүйшөмбү–жума, 09:00–17:30, +996 312 883 204",
+        "office_weekend": " (дем алышта кеңсе жабык, жума күнү чалыңыз)",
+        "winter": "Парктын сайтында чыйырдын кышкы абалы берилген эмес. Кар жана муз тууралуу өзүнчө сураңыз",
+        "transport": "Бензин жана дизель менен жүргөн жеке автоунаалар паркка киргизилбейт. Такси же № 1 автобус "
+                     "менен барыңыз (жадыбал 2025-жылдын май айына таандык, тактап алыңыз)",
+        "entry": "Кирүү акысы терминал, QR-код же банк картасы менен төлөнөт. 2026-жылдын 11-июнундагы "
+                 "баа тизмеси боюнча чоңдорго 250 сом, 7–14 жаштагы балдарга 180 сом, 7 жашка чейинкилерге акысыз",
+        "mudflow": "Сирена жана «Alarm. MUDFLOW» белгиси сел коркунучун билдирет. Дарыянын нугуна жакын турбаңыз",
+        "weather_turn": "Аба ырайы бузулса, ылдый түшүңүз. Шашылыш жардам үчүн 112 номерине чалыңыз",
+        "family": "Ылдамдыкты жана тыныгууларды топтогу эң жай баскан адамга ылайыктаңыз",
+        "need_travel": "Сиздеги {total} барып келүү убактысын камтыйбы?",
+        "need_companions": "Ким менен барасыз",
+        "need_experience": "Тоого чыгуу тажрыйбаңыз",
+        "need_live": "Учурдагы аба ырайын жана чыйырдын ачыктыгын жаңы маалыматтан тактаңыз",
+        "no_route": "Бул жер боюнча текшерилген маршрут жок",
+        "alt_fit": "{name} ({level}). {facts}. {fit}",
+        "fit_tight": "{total} араң жетет, ага барып келүү убактысы кирбегенде гана",
+        "fit_ok": "Негизги максатка жеткенден кийин күчүңүз калса, ушул жолду тандасаңыз болот",
+        "fit_short": "Чарчап калсаңыз же аба ырайы бузулса, кыскараак жолду тандаңыз",
+        "fit_harder": "Бул жол оорураак, 700 м өйдө чыгасыз",
+        "why_broken_heart": "Парктын эң кыска белгиленген чыйыры биринчи жүрүшкө ылайыктуу.",
+        "why_tepshi": "Жеңил чыйыр «Сынган жүрөк» аскасынан ары уланат.",
+        "intro_known": "Жүрүш планы даяр. Максат — {route}. Планды жүктөп же басып чыгара аласыз.",
+        "intro_unknown": "Жалпы план даяр. Материалдарда «{place}» боюнча текшерилген маршрут жок.",
+    },
     "ru": {
         "heading": "Карточка похода", "goal": "Цель прогулки", "compare": "Другой вариант",
         "timeline": "Время", "pack_title": "Взять с собой", "checks": "Проверить перед выездом",
@@ -476,6 +573,8 @@ def _hours_text(hours, lang):
     whole = int(hours)
     if lang == "en":
         return f"{hours:g} hours"
+    if lang == "ky":
+        return f"{hours:g}".replace(".", ",") + " саат"
     return f"{whole},5 часа" if hours - whole == 0.5 else f"{hours:g} ч"
 
 
@@ -618,41 +717,57 @@ def build_plan(slots, lang="ru"):
 
 # ---------------------------------------------------------------- direct questions
 _PAY_METHOD = re.compile(r"как\s+(?:там\s+)?(?:оплат|оплач|плат)|принима\w*\s+налич|"
-                         r"можно ли\s+(?:оплат|карт)|налич\w*.*(?:плат|вход)|how\s+.*\bpay\b|cash or card", re.I)
-_ENTRY_PRICE = re.compile(r"сколько стоит|стоимост|цен[аыу]|тариф|сом\b|how much|price|\bfee", re.I)
+                         r"можно ли\s+(?:оплат|карт)|налич\w*.*(?:плат|вход)|how\s+.*\bpay\b|cash or card|"
+                         r"(?:кантип|кандай|карта\w*|накталай|\bqr\b).*төлө|төлө.*(?:кантип|болобу)|"
+                         r"(?:накталай|карта\w*).*кабыл алабы", re.I)
+_ENTRY_PRICE = re.compile(r"сколько стоит|стоимост|цен[аыу]|тариф|сом\b|how much|price|\bfee|"
+                          r"акысы|баасы|канча\s+(?:сом|турат)|(?:кирүү|кириш\w*|билет\w*)\s+канча|акысыз|бекер", re.I)
+_ENTRY_TERM = re.compile(r"\b(?:кирүү|кириш\w*|киргенге|киргенде|вход\w*|entry|entrance)\b", re.I)
 _LIVE = re.compile(r"прогноз|погод\w*.*(?:сегодня|завтра|на следующ)|"
                    r"(?:троп\w*|маршрут\w*).*(?:открыт|закрыт|сегодня)|"
                    r"(?:дожд|снег|ветр|гроз|холодно|жарко).*(?:сегодня|завтра)|"
                    r"(?:сегодня|завтра).*(?:дожд|снег|ветр|гроз|холодно|жарко)|"
                    r"(?:rain|snow|wind|storm).*(?:today|tomorrow)|(?:today|tomorrow).*(?:rain|snow|wind|storm)|"
-                   r"weather.*(?:today|tomorrow|next)|forecast|trail.*(?:open|closed)", re.I)
-_VAGUE = re.compile(r"^(?:ну как там|что мне делать|помоги|any advice|help me)[?! .]*$", re.I)
+                   r"weather.*(?:today|tomorrow|next)|forecast|trail.*(?:open|closed)|"
+                   r"аба\s+ырайы\s+божомол|аба\s+ырайы.*(?:кандай|бүгүн|эртең)|"
+                   r"(?:бүгүн|эртең).*аба\s+ырайы|(?:чыйыр|жол|маршрут|парк).*(?:ачыкпы|жабыкпы)", re.I)
+_VAGUE = re.compile(r"^(?:ну как там|что мне делать|помоги|any advice|help me|жардам бериңиз)[?! .]*$", re.I)
 _NARROW = re.compile(r"правил|разрешен|\brules?\b|что взять|как оплат|как добрат|как доех|сколько стоит|кафе\s+барбы|есть ли.*кафе|"
-                     r"what (?:should i|to) (?:bring|pack)|how (?:do i|to) (?:pay|get)", re.I)
+                     r"what (?:should i|to) (?:bring|pack)|how (?:do i|to) (?:pay|get)|"
+                     r"акысы|баасы|канча\s+(?:сом|турат|убакыт)|кантип\s+(?:бар|жет|төлө)|"
+                     r"эмне\w*\s+(?:алып|кий)|автобус.*(?:барбы|кайсы|кайдан)|"
+                     r"эреже|керекпи|уруксат|накталай|кабыл алабы|(?:кирүү|кириш\w*|билет\w*)\s+канча|"
+                     r"(?:чыйыр|маршрут).*(?:кандай|кайсы|жеңил)|(?:кандай|кайсы).*(?:чыйыр|маршрут)", re.I)
 _BROAD = re.compile(r"спланир|состав\w*.*план|перв\w*.*поход|как.*впервые|"
-                    r"plan\b|itinerary|first.*hike", re.I)
+                    r"plan\b|itinerary|first.*hike|план\w*.*түз|планда|биринчи жолу.*(?:бар|чык)|"
+                    r"баргым келет", re.I)
 
 
 # Narrow park questions are answered from the curated, attributed park pages first.
 _PARK_TOPICS = [
     ("entry", "permits", r"оплат|оплач|плат[иья]|налич|карт[ауой]|\bqr\b|вход\w*.*(?:стоит|цен|сом)|"
-                         r"сколько стоит|билет|тариф|\bpay\b|\bfee|ticket|entry|entrance|cash"),
+                         r"сколько стоит|билет|тариф|\bpay\b|\bfee|ticket|entry|entrance|cash|"
+                         r"кирүү|кириш|киргенге|киргенде|төлө|накталай"),
     ("transport", "gear", r"добрат|доех|доезж|автобус|такси|машин|парков|электромоб|бишкек|"
-                          r"get there|getting there|\bbus\b|taxi|\bcar\b|parking"),
-    ("visit", "gear", r"что взять|взять с собой|что над[её]ть|одежд|обув|what (?:should i |to )?(?:bring|pack|wear)"),
+                          r"get there|getting there|\bbus\b|taxi|\bcar\b|parking|кантип\s+(?:бар|жет)|унаа"),
+    ("visit", "gear", r"что взять|взять с собой|что над[её]ть|одежд|обув|what (?:should i |to )?(?:bring|pack|wear)|"
+                      r"эмне\w*\s+(?:алып|кий)|кийим|жабдык"),
     ("trails", "gear", r"маршрут|троп|разбит\w* сердц|тепши|ак-?сай|рацек|сколько идти|сколько времени|"
-                       r"сложн|\bгид|trail|route|broken heart|tepshi|waterfall|guide|how long"),
+                       r"сложн|\bгид|trail|route|broken heart|tepshi|waterfall|guide|how long|"
+                       r"чыйыр|сынган жүрөк|шаркыратма|канча\s+(?:убакыт|жүрүш)|жеңил"),
     ("safety", "weather", r"\bсел[ьяи]\b|сирен|тревог|\balarm|siren|клещ|опасн|безопас|112|офис|позвон|телефон|mudflow|tick|emergency|"
-                          r"office|phone|safe"),
+                          r"office|phone|safe|\bсел\b|кене|коркунуч|коопсуз|кеңсе|чал"),
 ]
 
 
 def _park_passages(text, location):
+    entry_price = _ENTRY_TERM.search(text) and _ENTRY_PRICE.search(text)
     about_park = location == ALA_ARCHA or re.search(_LOCATIONS[0][1], text, re.I) or (
-        location is None and _PAY_METHOD.search(text))
+        location is None and (_PAY_METHOD.search(text) or entry_price))
     if not about_park:
         return [], None
-    keys = [(key, topic) for key, topic, pattern in _PARK_TOPICS if re.search(pattern, text, re.I)]
+    keys = [(key, topic) for key, topic, pattern in _PARK_TOPICS
+            if (key == "entry" and entry_price) or re.search(pattern, text, re.I)]
     if not keys and re.search(_LOCATIONS[0][1], text, re.I):
         keys = [(key, topic) for key, topic, _ in _PARK_TOPICS]
     return [guide()[key] for key, _ in keys], (keys[0][1] if keys else None)
@@ -663,38 +778,47 @@ def _ask(text, state, ask_docs):
     routing = classify(text)
     timings = {"classification": perf_counter() - started}
     question = text.strip()
+    lang = state["lang"]
     location = state["slots"]["location"]
     passages, park_topic = _park_passages(question, location)
     scoped = bool(passages)
+    full_question = question
+    if location and location.casefold() not in question.casefold():
+        full_question += f" ({location})"
     if scoped:
-        context = ("Ala-Archa park; answer from the park's published visitor pages"
-                   if state["lang"] == "en" else "парк Ала-Арча; по опубликованным страницам парка")
+        context = {"en": "Ala-Archa park; answer from the park's published visitor pages",
+                   "ru": "парк Ала-Арча; по опубликованным страницам парка",
+                   "ky": "Ала-Арча паркынын жарыяланган маалыматтары боюнча"}[lang]
         question = f"{question} ({context})"
-    elif location and location.casefold() not in question.casefold():
-        question += f" ({location})"
-    price_snapshot = guide()["entry"] in passages and _ENTRY_PRICE.search(text)
+    else:
+        question = full_question
     trace = []
     topic = park_topic if scoped else routing["topic"]
-    result = ask_docs(question, topic, trace=trace, timings=timings,
-                      **({"passages": passages} if scoped else {}))
-    if scoped and result.get("status") != "ok":
-        # The curated pages did not settle it: fall back to the full document search.
+    language = {"answer_language": "ky"} if lang == "ky" else {}
+    query_passages = [{**p, "excerpt": p.get("excerpt_ky", p["excerpt"])} for p in passages] if lang == "ky" else passages
+    result = ask_docs(question, topic, trace=trace, timings=timings, **language,
+                      **({"passages": query_passages} if scoped else {}))
+    if scoped and result.get("status") == "no_answer":
+        # A retrieval miss can benefit from a broader search; a backend error cannot.
         trace.clear()
         topic = routing["topic"]
-        result = ask_docs(text.strip() + (f" ({location})" if location and location.casefold()
-                                           not in text.casefold() else ""),
-                          topic, trace=trace, timings=timings)
+        result = ask_docs(full_question, topic, trace=trace, timings=timings, **language)
+        scoped = False
     answer = result.get("answer", "")
-    if scoped and not location and not re.search(_LOCATIONS[0][1], text, re.I)             and answer and result.get("status") == "ok":
-        prefix = "For Ala-Archa, " if state["lang"] == "en" else "Если речь об Ала-Арче, "
+    if lang == "ky" and result.get("status") == "error":
+        answer = "Документтер боюнча жооп издөөдө ката кетти."
+    if scoped and not location and not re.search(_LOCATIONS[0][1], text, re.I) and answer and result.get("status") == "ok":
+        prefix = {"en": "For Ala-Archa, ", "ru": "Если речь об Ала-Арче, ", "ky": "Ала-Арча боюнча, "}[lang]
         answer = prefix + answer[0].lower() + answer[1:]
     # Any quoted tariff is a dated snapshot, whether or not the user asked for the price.
-    price_snapshot = price_snapshot or (guide()["entry"] in passages and answer
-                                        and re.search(r"\d+\s*(?:сом|som)", answer, re.I))
+    quoted_price = answer and re.search(r"\d+\s*(?:сом|som)", answer, re.I)
+    price_snapshot = passages and guide()["entry"] in passages and (
+        quoted_price or (scoped and _ENTRY_PRICE.search(text) and not _PAY_METHOD.search(text)))
     if price_snapshot and answer and result.get("status") == "ok":
-        answer += (" This is the 11 June 2026 price list; check the current price with the park."
-                   if state["lang"] == "en" else
-                   " Это прейскурант от 11 июня 2026 года — действующую цену уточните у парка.")
+        answer += {"en": " The park's visitor page cites the 11 June 2026 price list. Check the current price with the park.",
+                   "ru": " Памятка парка ссылается на прейскурант от 11 июня 2026 года. Действующую цену уточните у парка.",
+                   "ky": " Парктын маалымдамасы 2026-жылдын 11-июнундагы баа тизмесине шилтеме берет. "
+                         "Азыркы бааны парктан тактаңыз."}[lang]
     return {**result, "answer": answer, "plan": "", **routing, "topic": topic,
             "classified_topic": routing["topic"],
             "timings": {key: round(value, 3) for key, value in timings.items()},
@@ -703,6 +827,12 @@ def _ask(text, state, ask_docs):
 
 # ---------------------------------------------------------------- main entry point
 _MSG = {
+    "ky": {"intro": "Тоого жаңы чыккандарга жеңил жөө жүрүштү пландап берем.",
+           "need": "План түзүү үчүн төмөнкүлөрдү тактаңыз.",
+           "updated": "Пландагы өзгөрүүлөр — {changes}.",
+           "greet": "Саламатсызбы! Жеңил жөө жүрүштү пландап же документтердеги эрежелер, жабдыктар жана "
+                    "тоо оорусу боюнча суроолоруңузга жооп бере алам.",
+           "reset": "Кайра баштайлы.", "empty": "Сурооңузду же каалооңузду жазыңыз."},
     "ru": {"intro": "Помогу спланировать простой поход для новичка.", "need": "Чтобы составить план, уточните:",
            "updated": "Учёл: {changes}.", "greet": "Здравствуйте! Могу составить план похода для новичка "
            "или ответить на конкретный вопрос по документам (правила, снаряжение, горная болезнь).",
@@ -747,10 +877,12 @@ def respond(text, state=None, *, ask_docs=None):
             return _reply(state, prefix + msg["intro"] + " " + _ASK[lang]["location"], "clarify")
 
     found = extract(text)
-    if _LIVE.search(text):
+    live = bool(_LIVE.search(text))
+    if live:
         # A live-conditions question fills gaps but does not rewrite the plan being built.
         found = {k: v for k, v in found.items() if not state['slots'].get(k.replace('_removed', ''))}
     pending = state["pending"]
+    is_question = bool(_QUESTION.search(text))
     if pending and pending not in found and len(text.split()) <= 4 and "?" not in text:
         reply = text.strip(" .!,")
         for value, pattern in _PENDING_REPLIES.get(pending, ()):
@@ -758,12 +890,10 @@ def respond(text, state=None, *, ask_docs=None):
                 found[pending] = value
                 break
         else:
-            if pending == "location" and not _DONT_KNOW.fullmatch(text) and not found:
+            if pending == "location" and not is_question and not _DONT_KNOW.fullmatch(text) and not found:
                 found["location"] = reply[:80]
-    is_question = bool(_QUESTION.search(text))
     plan_intent = bool(_PLAN.search(text) and (not is_question or _BROAD.search(text))
                        and not _NARROW.search(text))
-    live = bool(_LIVE.search(text))
     if _VAGUE.fullmatch(text):
         return _reply(state, _ASK[state["lang"]]["location"], "clarify")
     old_location = state["slots"]["location"]
@@ -839,9 +969,13 @@ def respond(text, state=None, *, ask_docs=None):
         card, sources = build_card(slots, state["lang"])
         state["selected"] = card["route"]["id"]
     except FileNotFoundError:
-        return _reply(state, "Файл data/ala_archa_sources.json не найден.", "error", confidence=None)
+        answer = ("data/ala_archa_sources.json файлы табылган жок." if state["lang"] == "ky"
+                  else "Файл data/ala_archa_sources.json не найден.")
+        return _reply(state, answer, "error", confidence=None)
     except (OSError, ValueError, KeyError):
-        return _reply(state, "Не удалось проверить источники для плана.", "error", confidence=None)
+        answer = ("План үчүн булактарды текшерүү мүмкүн болгон жок." if state["lang"] == "ky"
+                  else "Не удалось проверить источники для плана.")
+        return _reply(state, answer, "error", confidence=None)
     t = card["labels"]
     intro = (t["intro_known"].format(route=card["route"]["name"]) if card["known_place"]
              else t["intro_unknown"].format(place=card["place"]))
@@ -852,6 +986,10 @@ def respond(text, state=None, *, ask_docs=None):
 
 
 _ORIENTATION = {
+    "ky": ("Ала-Арча жаратылыш паркы Бишкектен болжол менен 40 км алыстыкта. Автоунаа менен 40–50 мүнөттө "
+           "жетесиз. Бензин менен жүргөн автоунаалар паркка киргизилбейт, такси же автобус менен барсаңыз болот. "
+           "Күндүзкү чыйырлар Альплагерден (болжол менен 2160 м) башталат. Биринчи жолу барсаңыз, "
+           "«Сынган жүрөк» аскасына чейинки эң кыска белгиленген чыйыр ылайыктуу. Бир тарапка 1,2 км, гиддин кереги жок."),
     "ru": ("Ала-Арча — природный парк примерно в 40 км от Бишкека, 40–50 минут на машине; "
            "бензиновые машины в парк не пускают, доезжают на такси или автобусе. "
            "Все дневные тропы начинаются от Альплагеря (около 2160 м). Для первого раза подходит "
@@ -861,9 +999,11 @@ _ORIENTATION = {
            "For a first visit, the shortest marked trail goes to Broken Heart rock, 1.2 km one way, "
            "no guide needed."),
 }
-_NOVICE_NOTE = {"ru": "Хорошо, что сказали про опыт — начнём с простого.",
+_NOVICE_NOTE = {"ky": "Биринчи жолу барсаңыз, жеңил чыйырдан баштайлы.",
+                "ru": "Хорошо, что сказали про опыт — начнём с простого.",
                 "en": "Thanks for mentioning your experience — let's keep it simple."}
 _ASK_TIME_AND_DAY = {
+    "ky": "Канча убактыңыз бар (бир нече саат, жарым күн же толук күн) жана кайсы күнү же айда барасыз?",
     "ru": "Чтобы собрать карточку, скажите: сколько у вас времени (пара часов, полдня, весь день) "
           "и на какой день или месяц планируете?",
     "en": "To build your card, tell me: how much time do you have (a couple of hours, half a day, "
@@ -874,7 +1014,13 @@ _ASK_TIME_AND_DAY = {
 def _live_reply(state):
     lang = state["lang"]
     park = state["slots"]["location"] in (None, ALA_ARCHA)
-    if lang == "en":
+    if lang == "ky":
+        answer = ("Учурдагы аба ырайын же чыйырдын ачык экенин ырастай албайм. Жүрүш күнүнө карата жаңы "
+                  "божомолду караңыз"
+                  + (" жана парк кеңсесине чалыңыз (дүйшөмбү–жума 09:00–17:30, +996 312 883 204)." if park
+                     else " жана жергиликтүү парктан же маалымат борборунан чыйырдын абалын сураңыз.")
+                  + " Жолдо аба ырайы бузулса, ылдый түшүңүз.")
+    elif lang == "en":
         answer = ("I have no live data, so I cannot confirm the weather for your day or whether a trail is open. "
                   "Check a fresh forecast for your date"
                   + (" and call the park office (Mon–Fri 09:00–17:30, +996 312 883 204)." if park
