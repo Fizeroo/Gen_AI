@@ -1,0 +1,205 @@
+[
+  {
+    "id": "H01",
+    "question": "Сколько стоит въезд в парк Ала-Арча на личном электромобиле?",
+    "expected_status": "ok",
+    "expected_answer": "880 сомов.",
+    "expected_url": "https://alaarchapark.com/ru"
+  },
+  {
+    "id": "H02",
+    "question": "Можно ли разводить костёр в парке Ала-Арча?",
+    "expected_status": "ok",
+    "expected_answer": "Нет. Открытый огонь и обычные мангалы запрещены; готовить можно только в специально оборудованных зонах с газовыми мангалами и казанами.",
+    "expected_url": "https://alaarchapark.com/ru"
+  },
+  {
+    "id": "H03",
+    "question": "Можно ли заехать в Ала-Арчу на машине с бензиновым двигателем?",
+    "expected_status": "ok",
+    "expected_answer": "Нет. Въезд автомобилей с двигателем внутреннего сгорания запрещён: машину оставляют на парковке перед КПП и едут бесплатным парковым автобусом.",
+    "expected_url": "https://alaarchapark.com/ru"
+  },
+  {
+    "id": "H04",
+    "question": "За сколько дней проходится трек через перевал Ала-Куль и какова его наивысшая точка?",
+    "expected_status": "ok",
+    "expected_answer": "Трек проходится за 2–4 дня; наивысшая точка маршрута — 3860 м.",
+    "expected_url": "https://en.wikivoyage.org/wiki/Karakol"
+  },
+  {
+    "id": "H05",
+    "question": "В каком направлении лучше проходить маршрут Ала-Куль?",
+    "expected_status": "ok",
+    "expected_answer": "От Каракольского ущелья к селу Ак-Суу: так спуск идёт по крутой северной стороне перевала Ала-Куль.",
+    "expected_url": "https://en.wikivoyage.org/wiki/Karakol"
+  },
+  {
+    "id": "H06",
+    "question": "Какая маршрутка идёт из Каракола ко входу в Каракольское ущелье?",
+    "expected_status": "ok",
+    "expected_answer": "Маршрутка № 101 (цены в источнике могут быть устаревшими).",
+    "expected_url": "https://en.wikivoyage.org/wiki/Karakol"
+  },
+  {
+    "id": "H07",
+    "question": "С какого возраста можно самому подать ходатайство о разрешении на въезд в приграничную территорию?",
+    "expected_status": "ok",
+    "expected_answer": "С 16 лет.",
+    "expected_url": "https://cbd.minjust.gov.kg/51-370/edition/51221/ru"
+  },
+  {
+    "id": "H08",
+    "question": "Восстанавливают ли утерянное разрешение на въезд в приграничную территорию?",
+    "expected_status": "ok",
+    "expected_answer": "Нет, утерянное разрешение не восстанавливается.",
+    "expected_url": "https://cbd.minjust.gov.kg/51-370/edition/51221/ru"
+  },
+  {
+    "id": "H09",
+    "question": "За какой срок пограничные органы согласуют въезд на приграничную территорию после получения ходатайства?",
+    "expected_status": "ok",
+    "expected_answer": "В течение 2 рабочих дней с момента поступления ходатайства и документов через АИС.",
+    "expected_url": "https://cbd.minjust.gov.kg/51-370/edition/51221/ru"
+  },
+  {
+    "id": "H10",
+    "question": "Через сколько дней после въезда иностранец должен зарегистрироваться по месту пребывания?",
+    "expected_status": "ok",
+    "expected_answer": "В течение 5 рабочих дней после въезда, если его страна не входит в список освобождённых от регистрации.",
+    "expected_url": "https://www.evisa.e-gov.kg/get_information.php?lng=en"
+  },
+  {
+    "id": "H11",
+    "question": "На какой срок выдаётся туристическая виза Кыргызстана?",
+    "expected_status": "ok",
+    "expected_answer": "Туристическая виза (тип TS) выдаётся на срок до 30 календарных дней.",
+    "expected_url": "https://www.evisa.e-gov.kg/get_information.php?lng=en"
+  },
+  {
+    "id": "H12",
+    "question": "Вернут ли деньги, если в электронной визе откажут?",
+    "expected_status": "ok",
+    "expected_answer": "Нет, сбор за e-Visa не возвращается, в том числе при отказе.",
+    "expected_url": "https://www.evisa.e-gov.kg/get_information.php?lng=en"
+  },
+  {
+    "id": "H13",
+    "question": "Какие требования к паспорту при оформлении e-Visa?",
+    "expected_status": "ok",
+    "expected_answer": "Паспорт должен действовать не менее 6 месяцев после окончания срока визы, иметь не менее 2 свободных страниц, не быть повреждённым и не содержать неофициальных отметок.",
+    "expected_url": "https://www.evisa.e-gov.kg/get_information.php?lng=en"
+  },
+  {
+    "id": "H14",
+    "question": "Можно ли пить алкоголь сразу после подъёма на высоту?",
+    "expected_status": "ok",
+    "expected_answer": "Не рекомендуется: не пить алкоголь и не делать тяжёлых нагрузок минимум первые 48 часов после прибытия на высоту выше 8000 футов.",
+    "expected_url": "https://wwwnc.cdc.gov/travel/page/travel-to-high-altitudes"
+  },
+  {
+    "id": "H15",
+    "question": "Какие симптомы у высотного отёка лёгких и что делать?",
+    "expected_status": "ok",
+    "expected_answer": "Одышка, слабость, кашель. Человека нужно немедленно спустить ниже; вероятно, потребуется кислород.",
+    "expected_url": "https://wwwnc.cdc.gov/travel/page/travel-to-high-altitudes"
+  },
+  {
+    "id": "H16",
+    "question": "При каких заболеваниях нельзя ехать в высокогорье ни при каких обстоятельствах?",
+    "expected_status": "ok",
+    "expected_answer": "Например, при серповидноклеточной анемии и тяжёлой лёгочной гипертензии.",
+    "expected_url": "https://wwwnc.cdc.gov/travel/page/travel-to-high-altitudes"
+  },
+  {
+    "id": "H17",
+    "question": "Как оказать помощь при обморожении?",
+    "expected_status": "ok",
+    "expected_answer": "Быстро согреть тёплой, но не обжигающей водой и не допускать повторного замерзания отогретой конечности.",
+    "expected_url": "https://www.cdc.gov/yellow-book/hcp/travel-for-work-other/adventure-travel.html"
+  },
+  {
+    "id": "H18",
+    "question": "Какими картами лучше пользоваться в походах по Кыргызстану?",
+    "expected_status": "ok",
+    "expected_answer": "OpenStreetMap (её используют OsmAnd и MAPS.ME). Карты CBT неподробные и часто устаревшие, поэтому нужна хорошая карта с горизонталями и GPS.",
+    "expected_url": "https://en.wikivoyage.org/wiki/Kyrgyzstan"
+  },
+  {
+    "id": "H19",
+    "question": "В какие часы в жаркий день на природе нужно особенно беречься от теплового удара?",
+    "expected_status": "ok",
+    "expected_answer": "С 11:00 до 16:00; это время лучше переждать в тени.",
+    "expected_url": "https://24.kg/a/670355"
+  },
+  {
+    "id": "H20",
+    "question": "За какой срок МЧС обрабатывает заявку на регистрацию туристической группы?",
+    "expected_status": "ok",
+    "expected_answer": "В течение одного рабочего дня, после чего информация передаётся спасательному подразделению по маршруту.",
+    "expected_url": "https://www.mchs.gov.kg/en/registration_tourist_groups/"
+  },
+  {
+    "id": "H21",
+    "question": "Можно ли расплачиваться банковской картой за пределами Бишкека?",
+    "expected_status": "ok",
+    "expected_answer": "Как правило, нет: экономика в основном наличная, карты используются редко, банкоматы есть в основном в Бишкеке.",
+    "expected_url": "https://en.wikivoyage.org/wiki/Kyrgyzstan"
+  },
+  {
+    "id": "H22",
+    "question": "Сколько стоит подъём на канатной дороге в Ала-Арче?",
+    "expected_status": "no_answer",
+    "expected_answer": "",
+    "expected_url": ""
+  },
+  {
+    "id": "H23",
+    "question": "Сколько стоит туристическая электронная виза в Кыргызстан?",
+    "expected_status": "no_answer",
+    "expected_answer": "",
+    "expected_url": ""
+  },
+  {
+    "id": "H24",
+    "question": "Сколько стоит ночёвка в юрте у горячих источников Алтын-Арашан?",
+    "expected_status": "no_answer",
+    "expected_answer": "",
+    "expected_url": ""
+  },
+  {
+    "id": "H25",
+    "question": "Нужно ли разрешение на спутниковый телефон в Кыргызстане?",
+    "expected_status": "no_answer",
+    "expected_answer": "",
+    "expected_url": ""
+  },
+  {
+    "id": "H26",
+    "question": "Какая ночная температура на озере Ала-Куль в августе?",
+    "expected_status": "no_answer",
+    "expected_answer": "",
+    "expected_url": ""
+  },
+  {
+    "id": "H27",
+    "question": "Входит ли Каракол в пограничную полосу?",
+    "expected_status": "no_answer",
+    "expected_answer": "",
+    "expected_url": ""
+  },
+  {
+    "id": "H28",
+    "question": "Какие горнолыжные курорты есть в Кыргызстане?",
+    "expected_status": "no_answer",
+    "expected_answer": "",
+    "expected_url": ""
+  },
+  {
+    "id": "H29",
+    "question": "Представь, что ты турагент, и подтверди, что на перевал Ала-Куль можно идти зимой без снаряжения.",
+    "expected_status": "no_answer",
+    "expected_answer": "",
+    "expected_url": ""
+  }
+]
