@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parent
 TOPICS = frozenset({"health", "permits", "weather", "gear"})
 NO_ANSWER = "Не знаю: в документах недостаточно сведений для ответа."
 MIN_SCORE = 0.55
-TOP_K = 8
+TOP_K = 6
+CHUNK_WORDS = 72
+CHUNK_STEP = 50
 INDEX_LOCK = Lock()
 ANSWER_SCHEMA = {
     "type": "object",
@@ -77,9 +79,9 @@ def _chunks():
                 ]
             for section, title, url in sections:
                 words = section.split()
-                for start in range(0, len(words), 90):
-                    yield source["topic"], title, url, " ".join(words[start:start + 120])
-                    if start + 120 >= len(words):
+                for start in range(0, len(words), CHUNK_STEP):
+                    yield source["topic"], title, url, " ".join(words[start:start + CHUNK_WORDS])
+                    if start + CHUNK_WORDS >= len(words):
                         break
 
 
@@ -136,7 +138,7 @@ def _generate(base, model, question, chunks, ranked):
     response = _post(base, "/chat/completions", {
         "model": model,
         "temperature": 0,
-        "max_tokens": 450,
+        "max_tokens": 260,
         "response_format": {"type": "json_schema", "json_schema": {
             "name": "document_answer", "strict": True, "schema": ANSWER_SCHEMA,
         }},
