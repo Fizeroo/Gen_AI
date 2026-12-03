@@ -54,11 +54,13 @@ def _post(base, path, payload):
         return json.load(response)
 
 
-def _chunks():
+def _chunks(source_url=None):
     corpus = (ROOT / "docs").resolve()
     with (ROOT / "sources.csv").open(encoding="utf-8", newline="") as stream:
         for source in csv.DictReader(stream):
             if source["local_status"] != "present" or source["file"] == "permits/border_zone_list.txt":
+                continue
+            if source_url and source_url not in source["url"].split():
                 continue
             path = (corpus / source["file"]).resolve()
             if not path.is_relative_to(corpus):
@@ -247,7 +249,7 @@ def _generate(base, model, question, chunks, ranked, timings=None):
     return _result("ok", answer, sources)
 
 
-def ask_docs(question, topic=None, *, trace=None, timings=None, passages=None):
+def ask_docs(question, topic=None, *, trace=None, timings=None, passages=None, source_scope=None):
     """Search across topics, with a small ranking bonus for the selected topic."""
     if not isinstance(question, str) or not question.strip():
         return _result("error", "Введите непустой вопрос.")
@@ -264,6 +266,14 @@ def ask_docs(question, topic=None, *, trace=None, timings=None, passages=None):
         min_score = float(os.getenv("LM_STUDIO_MIN_SCORE", str(MIN_SCORE)))
         if not -1 <= min_score <= 1:
             raise ValueError("Cosine threshold must be between -1 and 1")
+
+        if source_scope is not None:
+            url, anchor = source_scope
+            passages = [{"title": title, "url": link, "excerpt": text}
+                        for _, title, link, text in _chunks(url)
+                        if link == url and anchor.casefold() in text.casefold()]
+            if not passages:
+                return _result("no_answer", NO_ANSWER)
 
         if passages:
             chunks = tuple((topic, p["title"], p["url"], p["excerpt"]) for p in passages)

@@ -21,6 +21,8 @@ __all__ = ["render_expeditions"]
 ROOT = Path(__file__).resolve().parent
 AUDIT_FILE = ROOT / "ml_audit_results.json"
 RAG_QUESTION = "Как CDC рекомендует увеличивать высоту ночёвки после 3000 м для акклиматизации?"
+CDC_SCOPE = ("https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+             "Box 3.5.1 Acclimatization tips")
 AUDITED = {"height": 8000, "season": "Spring", "sex": "M", "role": "Climber"}
 THIN_AGE = 65
 SEASON_RU = {"Spring": "Весна", "Summer": "Лето", "Autumn": "Осень", "Winter": "Зима"}
@@ -194,7 +196,7 @@ def _rag_section(profile, with_oxygen, without_oxygen):
                  icon=":material/search:", key="exp_rag_ask"):
         import rag  # deferred: the view renders without LM Studio
         with st.spinner("Ищем подтверждение в документах…", show_time=True):
-            st.session_state.exp_rag = (profile, rag.ask_docs(RAG_QUESTION, "health"))
+            st.session_state.exp_rag = (profile, rag.ask_docs(RAG_QUESTION, "health", source_scope=CDC_SCOPE))
     saved = st.session_state.get("exp_rag")
     if not saved or saved[0] != profile:
         return

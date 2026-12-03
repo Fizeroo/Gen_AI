@@ -838,5 +838,159 @@
         }
       ]
     }
+  ],
+  "before_849f155": [
+    {
+      "question": "Я хочу пойти в горы в ала арчу, но я новичок и ничего не знаю",
+      "routing": {
+        "topic": null,
+        "confidence": 0.26873191965622906
+      },
+      "result": {
+        "status": "no_answer",
+        "answer": "Не знаю: в документах недостаточно сведений для ответа.",
+        "sources": []
+      },
+      "seconds": 28.61,
+      "context": [
+        {
+          "id": 1,
+          "title": "Майские каникулы. Как сходить в горы, чтобы не омрачить отдых",
+          "url": "https://24.kg/a/670355",
+          "cosine": 0.8004738092422485
+        },
+        {
+          "id": 2,
+          "title": "Маршрут Ала-Куль",
+          "url": "https://en.wikivoyage.org/wiki/Karakol",
+          "cosine": 0.8090020418167114
+        },
+        {
+          "id": 3,
+          "title": "Маршрут Ала-Куль",
+          "url": "https://en.wikivoyage.org/wiki/Karakol",
+          "cosine": 0.8133449554443359
+        },
+        {
+          "id": 4,
+          "title": "Майские каникулы. Как сходить в горы, чтобы не омрачить отдых",
+          "url": "https://24.kg/a/670355",
+          "cosine": 0.825353741645813
+        },
+        {
+          "id": 5,
+          "title": "Travel to High Altitudes",
+          "url": "https://wwwnc.cdc.gov/travel/page/travel-to-high-altitudes",
+          "cosine": 0.783585786819458
+        },
+        {
+          "id": 6,
+          "title": "Правила посещения нацпарков (Ала-Арча",
+          "url": "https://alaarchapark.com/ru",
+          "cosine": 0.8226871490478516
+        },
+        {
+          "id": 7,
+          "title": "Майские каникулы. Как сходить в горы, чтобы не омрачить отдых",
+          "url": "https://24.kg/a/670355",
+          "cosine": 0.8109639883041382
+        },
+        {
+          "id": 8,
+          "title": "Маршрут Ала-Куль",
+          "url": "https://en.wikivoyage.org/wiki/Karakol",
+          "cosine": 0.7883743047714233
+        }
+      ]
+    },
+    {
+      "question": "На три часа, в субботу",
+      "routing": {
+        "topic": null,
+        "confidence": 0.3241384687878745
+      },
+      "result": {
+        "status": "no_answer",
+        "answer": "Не знаю: в документах недостаточно сведений для ответа.",
+        "sources": []
+      },
+      "seconds": 24.1,
+      "context": [
+        {
+          "id": 1,
+          "title": "Постановление Правительства КР от 4 апреля 2016 №172, приложение 1 (Правила пограничного режима)",
+          "url": "https://cbd.minjust.gov.kg/51-370/edition/51221/ru",
+          "cosine": 0.8046741485595703
+        },
+        {
+          "id": 2,
+          "title": "Горная болезнь: симптомы и что делать",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+          "cosine": 0.7662957906723022
+        },
+        {
+          "id": 3,
+          "title": "Онлайн-заявка на регистрацию туристических групп",
+          "url": "https://www.mchs.gov.kg/en/registration_tourist_groups/",
+          "cosine": 0.8017171621322632
+        },
+        {
+          "id": 4,
+          "title": "Майские каникулы. Как сходить в горы, чтобы не омрачить отдых",
+          "url": "https://24.kg/a/670355",
+          "cosine": 0.7827085256576538
+        },
+        {
+          "id": 5,
+          "title": "Горная болезнь: симптомы и что делать",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+          "cosine": 0.7697777152061462
+        },
+        {
+          "id": 6,
+          "title": "Майские каникулы. Как сходить в горы, чтобы не омрачить отдых",
+          "url": "https://24.kg/a/670355",
+          "cosine": 0.7996522188186646
+        },
+        {
+          "id": 7,
+          "title": "Горная болезнь: симптомы и что делать",
+          "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html",
+          "cosine": 0.7389845848083496
+        },
+        {
+          "id": 8,
+          "title": "Постановление Правительства КР от 4 апреля 2016 №172, приложение 1 (Правила пограничного режима)",
+          "url": "https://cbd.minjust.gov.kg/51-370/edition/51221/ru",
+          "cosine": 0.7818782329559326
+        }
+      ]
+    }
+  ],
+  "baseline_timings_849f155": [
+    {
+      "case": "cold",
+      "status": "no_answer",
+      "total": 26.11,
+      "phases": {
+        "classification": 5.68,
+        "embeddings": 10.99,
+        "query_planning": 1.8,
+        "generation": 6.97,
+        "other_retrieval": 0.67
+      }
+    },
+    {
+      "case": "repeat",
+      "status": "no_answer",
+      "total": 8.93,
+      "phases": {
+        "classification": 0.0,
+        "query_planning": 1.55,
+        "embeddings": 0.14,
+        "generation": 7.21,
+        "other_retrieval": 0.03
+      }
+    }
   ]
 }
