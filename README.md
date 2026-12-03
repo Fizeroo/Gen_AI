@@ -59,5 +59,5 @@ py -3.14 -m venv .venv
 
 - [Описание для клиента](CLIENT.md), [инструкция Client Day](CLIENT_DAY.md) и [журнал](break_log.csv).
 - [Сценарий защиты](DEFENSE.md) и [карточка данных](DATASET_CARD.md).
-- [Протокол проверки на Windows](VERIFICATION.md).
+- [Протокол проверки на Windows](VERIFICATION.md) и [разбор 20 вопросов RAG](RAG_RESULTS.md).
 - [Проектные критерии](https://docs.google.com/presentation/d/1eLCNqii4sCtwjf64vnpehFnbAkJB2MW5pSVeBi_4NA8/edit) и [командные материалы](https://drive.google.com/drive/folders/1AvlZ-0ziMJs9QCan8BE9WH24QuGyELSA).
