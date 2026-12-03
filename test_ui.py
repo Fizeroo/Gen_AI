@@ -16,12 +16,17 @@ class InterfaceTests(unittest.TestCase):
         self.assertFalse(app.number_input)
 
     def test_chat_preserves_state_and_renders_download(self):
-        saved = {"place": "Ала-Арча", "experience": "новичок"}
+        saved = {"slots": {"location": "Ала-Арча", "experience": "novice"}}
+        planned = {"slots": {**saved["slots"], "duration": "3h"}}
         with patch("dialogue.respond", side_effect=[
             {"answer": "Сколько времени у вас есть?", "state": saved, "sources": [],
              "status": "clarification", "topic": None, "confidence": .25},
-            {"answer": "Вот план.", "state": {**saved, "hours": 3}, "sources": [],
+            {"answer": "Вот план.", "state": planned, "sources": [],
              "status": "ok", "plan": "## Ала-Арча · 3 часа", "topic": "gear", "confidence": .65},
+            {"answer": "Оплата через терминал.", "state": planned, "sources": [],
+             "status": "ok", "topic": "permits", "confidence": .65},
+            {"answer": "Сколько времени на другое место?", "state": {"slots": {"location": "Каракол"}},
+             "sources": [], "status": "clarify"},
         ]) as respond:
             app = self.make_app()
             app.chat_input[0].set_value("Хочу впервые в Ала-Арчу").run()
@@ -30,6 +35,10 @@ class InterfaceTests(unittest.TestCase):
             self.assertEqual(respond.call_args.args, ("Часа три", saved))
             self.assertTrue(app.get("download_button"))
             self.assertNotIn("65%", " ".join(element.value for element in app.markdown))
+            app.chat_input[0].set_value("А как оплатить вход?").run()
+            self.assertTrue(app.get("download_button"))
+            app.chat_input[0].set_value("Теперь в Каракол").run()
+            self.assertFalse(app.get("download_button"))
 
     def test_hike_can_start_over(self):
         with patch("dialogue.respond", return_value={

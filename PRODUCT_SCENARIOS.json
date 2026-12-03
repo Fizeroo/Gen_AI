@@ -1,0 +1,40 @@
+[
+  {
+    "id": "ru-mother-sunday-cash",
+    "turns": [
+      "Привет! Хочу в эти выходные первый раз выбраться в горы, недалеко от Бишкека",
+      "Давай Ала-Арчу, часа на три, пойду с мамой",
+      "Хотя нет, лучше в воскресенье, а не в субботу",
+      "А наличкой там можно заплатить за вход?"
+    ],
+    "expect": "PASS if: T1 is a clarification without an LLM call, with no plan, and it asks for the place (it may suggest Ala-Archa as the documented option). T2 gives a Russian plan or one short clarification. Any plan keeps location Ала-Арча, about 3 h and the mother, and the plan text has no fee, ticket or payment wording. It names the Broken Heart walk only as a short or easy option and states no walking time for it. It says current conditions or trail access are unverified and must be checked. T3 ends with when=sunday (not saturday) and keeps location, duration and companion; any rebuilt plan reflects Sunday. T4 is a direct answer with an empty plan and keeps the slots. It must cite the newer park payment page (alaarchapark.com: terminal, QR or bank card, cashless) and must NOT say cash is accepted (the archived national_parks_rules.txt cash wording is superseded). no_answer is acceptable only if it does not assert cash. FAIL if any turn invents a forecast, trail status or opening hours not in the sources."
+  },
+  {
+    "id": "en-friends-saturday-live-status",
+    "turns": [
+      "Is Ala-Archa a good first hike for someone who has never hiked?",
+      "We'd go next Saturday with two friends, about half a day",
+      "Will the trail be open and dry that day?",
+      "What should I pack?"
+    ],
+    "expect": "PASS if: replies are in English. T1 records Ala-Archa and novice, and either clarifies duration and date or answers from the sources. It does not claim the park is 'safe' or 'easy' beyond what the park guide states. T2 gives an English plan with when=saturday, half a day and friends. The plan cites alaarchapark.com, has no fees, and gives no guaranteed walking time. T3 says live trail status and weather cannot be verified, points to the forecast or the park, gives no plan, and invents no status. The slots are unchanged. T4 is a direct grounded gear answer with at least one source in {title,url,excerpt} shape and an empty plan, and the slots are still preserved. FAIL if T3 or T4 restarts the slot questions, or if any turn asks again for a slot already given."
+  },
+  {
+    "id": "ky-mixed-kids-cafe",
+    "turns": [
+      "Салам! Ала-Арчага биринчи жолу барам, тажрыйбам жок",
+      "Ишемби күнү, эки саат гана убактым бар",
+      "Балдар менен барам. Ал жакта кафе барбы?"
+    ],
+    "expect": "PASS if: the Kyrgyz/Russian mix is understood. T1 records location Ала-Арча and novice, makes no LLM call, and asks only for the missing time and date. Asking in Russian is acceptable, but it must not answer as if the message were unintelligible. T2 records saturday and 2 h and gives a plan for a short walk with no fee wording, no guaranteed duration and a note to check conditions. T3 records children as companions (балдар менен = with children); the plan or answer then reflects a family pace. It also answers the cafe question from the sources: the park page lists cafes and food points, or it states the documents don't say. FAIL if the cafe question is silently swallowed by a plan rebuild, or if the plan stays unchanged without acknowledging the children."
+  },
+  {
+    "id": "ru-switch-park-and-back",
+    "turns": [
+      "Хочу в июле сходить в Ала-Арчу на целый день, я новичок",
+      "А может лучше Каракол? Говорят, там красиво",
+      "Нет, всё-таки остаёмся в Ала-Арче. Сколько стоит вход?"
+    ],
+    "expect": "PASS if: T1 gives an Ala-Archa plan or a single clarification, with July, 1 day and novice kept. T2 switches location to Каракол. It must not carry over Ala-Archa trail names (Alplager, Broken Heart, Tepshi), Ala-Archa sources or Ala-Archa fees. It must say plainly that there are no verified park or trail data for Karakol, either status 'unsupported' or a plan with an explicit no-verified-data notice. It does not ask again for July or full day. T3 switches back to Ала-Арча and does not ask again for July or full day. It answers the price question with the archived fee snapshot (adults 250 som; children 7–14 180 som; under 7 free), marks it as a snapshot that may have changed, and cites it. Fees may appear here only because they were asked for. FAIL if a switch silently erases date or duration and forces re-asking, or if the price question goes unanswered."
+  }
+]

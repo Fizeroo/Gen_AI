@@ -20,7 +20,7 @@ __all__ = ["render_expeditions"]
 
 ROOT = Path(__file__).resolve().parent
 AUDIT_FILE = ROOT / "ml_audit_results.json"
-RAG_QUESTION = "На какой высоте ночёвки CDC отмечает риск горной болезни у неакклиматизированных людей?"
+RAG_QUESTION = "Как CDC рекомендует увеличивать высоту ночёвки после 3000 м для акклиматизации?"
 AUDITED = {"height": 8000, "season": "Spring", "sex": "M", "role": "Climber"}
 THIN_AGE = 65
 SEASON_RU = {"Spring": "Весна", "Summer": "Лето", "Autumn": "Осень", "Winter": "Зима"}
@@ -201,10 +201,10 @@ def _rag_section(profile, with_oxygen, without_oxygen):
     result = saved[1]
     with st.chat_message("assistant"):
         if result["status"] == "ok":
-            st.write(f"Для профиля на **{height} м** в **{profile[-1]} лет** лес даёт около **{_pct(with_oxygen)}** "
-                     f"с кислородом и **{_pct(without_oxygen)}** без. Это историческое сравнение. "
-                     "Высота ночёвки — отдельный параметр при планировании акклиматизации.")
-            st.write(result["answer"])
+            st.markdown(f"Для профиля на **{height} м** в **{profile[-1]} лет** лес даёт около **{_pct(with_oxygen)}** "
+                        f"с кислородом и **{_pct(without_oxygen)}** без. При планировании реального подъёма "
+                        "учитывайте отдельный параметр, которого нет в модели, — темп набора высоты ночёвки.\n\n"
+                        f"{result['answer']}")
             for source in result["sources"]:
                 with st.expander(source["title"]):
                     st.text(source["excerpt"])

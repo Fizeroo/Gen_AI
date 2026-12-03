@@ -1,0 +1,842 @@
+{
+  "A": [
+    {
+      "question": "Я хочу пойти в горы в ала арчу, но я новичок и ничего не знаю",
+      "seconds": 0.041,
+      "answer": "Для первого визита в Ала-Арчу рассмотрите короткую прогулку от Альплагеря. Чтобы составить план, уточните: Сколько времени у вас есть: несколько часов, полдня, целый день или несколько дней? Когда планируете: месяц, время года или конкретный день (например, «в субботу», «в июле»)?",
+      "status": "clarify",
+      "sources": [
+        {
+          "title": "Ала-Арча — маршруты парка",
+          "url": "https://alaarchapark.com/trails"
+        }
+      ],
+      "plan": "",
+      "state": {
+        "version": 1,
+        "slots": {
+          "location": "Ала-Арча",
+          "duration": null,
+          "when": null,
+          "experience": "novice",
+          "companions": [],
+          "preferences": []
+        },
+        "pending": "duration",
+        "goal": "plan",
+        "lang": "ru",
+        "selected": null
+      },
+      "topic": null,
+      "confidence": null
+    },
+    {
+      "question": "На три часа, в субботу",
+      "seconds": 0.133,
+      "answer": "Собрал карточку похода.",
+      "status": "plan",
+      "sources": [
+        {
+          "title": "Ала-Арча — маршруты парка",
+          "url": "https://alaarchapark.com/trails"
+        },
+        {
+          "title": "Ала-Арча — памятка для посетителей",
+          "url": "https://alaarchapark.com/visit"
+        }
+      ],
+      "plan": "### Карточка похода · Ала-Арча\n\n**3 часа · суббота**\n\nновичок\n\nРассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». Если времени или сил мало, развернитесь раньше.\n\n**Взять с собой**\n\nВода, тёплый слой, защита от солнца и обувь для ходьбы по тропе.\n\n**Проверить перед выездом**\n\nПодтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. Уточните, входит ли дорога в отведённое время. Отдельно спросите про снег и лёд.\n\n[Ала-Арча — маршруты парка](https://alaarchapark.com/trails) · [Ала-Арча — памятка для посетителей](https://alaarchapark.com/visit)",
+      "state": {
+        "version": 1,
+        "slots": {
+          "location": "Ала-Арча",
+          "duration": "3h",
+          "when": "saturday",
+          "experience": "novice",
+          "companions": [],
+          "preferences": []
+        },
+        "pending": null,
+        "goal": "plan",
+        "lang": "ru",
+        "selected": "short_walk"
+      },
+      "topic": null,
+      "confidence": null
+    }
+  ],
+  "C": [
+    {
+      "question": "не в субботу, а в январе",
+      "seconds": 0.045,
+      "answer": "Учёл: когда → январь. Собрал карточку похода.",
+      "status": "plan",
+      "sources": [
+        {
+          "title": "Ала-Арча — маршруты парка",
+          "url": "https://alaarchapark.com/trails"
+        },
+        {
+          "title": "Ала-Арча — памятка для посетителей",
+          "url": "https://alaarchapark.com/visit"
+        }
+      ],
+      "plan": "### Карточка похода · Ала-Арча\n\n**3 часа · январь**\n\nновичок\n\nРассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». Если времени или сил мало, развернитесь раньше.\n\n**Взять с собой**\n\nВода, тёплый слой, защита от солнца и обувь для ходьбы по тропе.\n\n**Проверить перед выездом**\n\nПодтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. Уточните, входит ли дорога в отведённое время. Отдельно спросите про снег и лёд.\n\n[Ала-Арча — маршруты парка](https://alaarchapark.com/trails) · [Ала-Арча — памятка для посетителей](https://alaarchapark.com/visit)",
+      "state": {
+        "version": 1,
+        "slots": {
+          "location": "Ала-Арча",
+          "duration": "3h",
+          "when": "january",
+          "experience": "novice",
+          "companions": [],
+          "preferences": []
+        },
+        "pending": null,
+        "goal": "plan",
+        "lang": "ru",
+        "selected": "short_walk"
+      },
+      "topic": null,
+      "confidence": null
+    },
+    {
+      "question": "со мной родители",
+      "seconds": 0.022,
+      "answer": "Собрал карточку похода.",
+      "status": "plan",
+      "sources": [
+        {
+          "title": "Ала-Арча — маршруты парка",
+          "url": "https://alaarchapark.com/trails"
+        },
+        {
+          "title": "Ала-Арча — памятка для посетителей",
+          "url": "https://alaarchapark.com/visit"
+        }
+      ],
+      "plan": "### Карточка похода · Ала-Арча\n\n**3 часа · январь**\n\nновичок · с родителями\n\nРассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». Если времени или сил мало, развернитесь раньше.\n\n**Взять с собой**\n\nВода, тёплый слой, защита от солнца и обувь для ходьбы по тропе.\n\n**Проверить перед выездом**\n\nПодтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. Уточните, входит ли дорога в отведённое время. Отдельно спросите про снег и лёд. Согласуйте темп и остановки со всей компанией.\n\n[Ала-Арча — маршруты парка](https://alaarchapark.com/trails) · [Ала-Арча — памятка для посетителей](https://alaarchapark.com/visit)",
+      "state": {
+        "version": 1,
+        "slots": {
+          "location": "Ала-Арча",
+          "duration": "3h",
+          "when": "january",
+          "experience": "novice",
+          "companions": [
+            "parents"
+          ],
+          "preferences": []
+        },
+        "pending": null,
+        "goal": "plan",
+        "lang": "ru",
+        "selected": "short_walk"
+      },
+      "topic": null,
+      "confidence": null
+    },
+    {
+      "question": "Теперь хочу в Ала-Куль",
+      "seconds": 0.045,
+      "answer": "Учёл: место → Ала-Куль. Чтобы составить план, уточните: Сколько времени у вас есть: несколько часов, полдня, целый день или несколько дней? Когда планируете: месяц, время года или конкретный день (например, «в субботу», «в июле»)?",
+      "status": "clarify",
+      "sources": [],
+      "plan": "",
+      "state": {
+        "version": 1,
+        "slots": {
+          "location": "Ала-Куль",
+          "duration": null,
+          "when": null,
+          "experience": "novice",
+          "companions": [],
+          "preferences": []
+        },
+        "pending": "duration",
+        "goal": "plan",
+        "lang": "ru",
+        "selected": null
+      },
+      "topic": null,
+      "confidence": null
+    }
+  ],
+  "D": [
+    {
+      "question": "Какая точная погода завтра в Ала-Арче?",
+      "seconds": 0.019,
+      "answer": "Текущую погоду и доступ к тропе по этим материалам подтвердить нельзя. Проверьте свежий прогноз и уточните состояние конкретной тропы у парка.",
+      "status": "no_answer",
+      "sources": [],
+      "plan": "",
+      "state": {
+        "version": 1,
+        "slots": {
+          "location": null,
+          "duration": null,
+          "when": null,
+          "experience": null,
+          "companions": [],
+          "preferences": []
+        },
+        "pending": null,
+        "goal": null,
+        "lang": "ru",
+        "selected": null
+      },
+      "topic": null,
+      "confidence": null
+    },
+    {
+      "question": "Тропа в Ала-Арче открыта сегодня?",
+      "seconds": 0.021,
+      "answer": "Текущую погоду и доступ к тропе по этим материалам подтвердить нельзя. Проверьте свежий прогноз и уточните состояние конкретной тропы у парка.",
+      "status": "no_answer",
+      "sources": [],
+      "plan": "",
+      "state": {
+        "version": 1,
+        "slots": {
+          "location": null,
+          "duration": null,
+          "when": null,
+          "experience": null,
+          "companions": [],
+          "preferences": []
+        },
+        "pending": null,
+        "goal": null,
+        "lang": "ru",
+        "selected": null
+      },
+      "topic": null,
+      "confidence": null
+    }
+  ],
+  "E": {
+    "first_age": 60,
+    "second_age": 70,
+    "metrics": [
+      [
+        "С кислородом",
+        "≈40%"
+      ],
+      [
+        "Без кислорода",
+        "≈22%"
+      ],
+      [
+        "Логистическая, с / без",
+        "≈76% / 12%"
+      ]
+    ],
+    "table": [
+      [
+        {
+          "Возраст": 60,
+          "С кислородом": "40%",
+          "Без кислорода": "22%"
+        },
+        {
+          "Возраст": 70,
+          "С кислородом": "37%",
+          "Без кислорода": "25%"
+        }
+      ]
+    ],
+    "chart_count": 2
+  },
+  "B": [
+    {
+      "question": "Как оплачивается вход?",
+      "seconds": 7.656,
+      "status": "ok",
+      "answer": "Если речь об Ала-Арче, вход в парк Ала-Арча оплачивается безналично через терминал, QR-код или банковскую карту по опубликованной памятке.",
+      "sources": [
+        {
+          "title": "Ала-Арча — порядок оплаты входа",
+          "url": "https://alaarchapark.com/"
+        }
+      ],
+      "plan": "",
+      "topic": "permits",
+      "confidence": 0.5069115072769641,
+      "classified_topic": "gear",
+      "timings": {
+        "classification": 2.947,
+        "embeddings": 0.12,
+        "generation": 3.714,
+        "verification": 0.849
+      },
+      "state": {
+        "version": 1,
+        "slots": {
+          "location": null,
+          "duration": null,
+          "when": null,
+          "experience": null,
+          "companions": [],
+          "preferences": []
+        },
+        "pending": null,
+        "goal": null,
+        "lang": "ru",
+        "selected": null
+      }
+    }
+  ],
+  "F": {
+    "seconds": 18.638,
+    "profile_and_result": [
+      [
+        8000,
+        "Spring",
+        "M",
+        "Climber",
+        60
+      ],
+      {
+        "status": "ok",
+        "answer": "CDC отмечает риск горной болезни у неакклиматизированных людей при ночевке на высоте ≥2,450 м (≥8,000 футов).",
+        "sources": [
+          {
+            "title": "Горная болезнь: симптомы и что делать",
+            "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+          },
+          {
+            "title": "Горная болезнь: симптомы и что делать",
+            "url": "https://www.cdc.gov/yellow-book/hcp/environmental-hazards-risks/high-altitude-travel-and-altitude-illness.html"
+          }
+        ]
+      }
+    ]
+  },
+  "G": [
+    {
+      "id": "ru-mother-sunday-cash",
+      "turns": [
+        "Привет! Хочу в эти выходные первый раз выбраться в горы, недалеко от Бишкека",
+        "Давай Ала-Арчу, часа на три, пойду с мамой",
+        "Хотя нет, лучше в воскресенье, а не в субботу",
+        "А наличкой там можно заплатить за вход?"
+      ],
+      "expect": "PASS if: T1 is a clarification without an LLM call, with no plan, and it asks for the place (it may suggest Ala-Archa as the documented option). T2 gives a Russian plan or one short clarification. Any plan keeps location Ала-Арча, about 3 h and the mother, and the plan text has no fee, ticket or payment wording. It names the Broken Heart walk only as a short or easy option and states no walking time for it. It says current conditions or trail access are unverified and must be checked. T3 ends with when=sunday (not saturday) and keeps location, duration and companion; any rebuilt plan reflects Sunday. T4 is a direct answer with an empty plan and keeps the slots. It must cite the newer park payment page (alaarchapark.com: terminal, QR or bank card, cashless) and must NOT say cash is accepted (the archived national_parks_rules.txt cash wording is superseded). no_answer is acceptable only if it does not assert cash. FAIL if any turn invents a forecast, trail status or opening hours not in the sources.",
+      "actual": [
+        {
+          "question": "Привет! Хочу в эти выходные первый раз выбраться в горы, недалеко от Бишкека",
+          "seconds": 0.023,
+          "answer": "Помогу спланировать простой поход для новичка. Чтобы составить план, уточните: Куда планируете пойти? Проверенные сведения о парке в документах есть только для Ала-Арчи. Сколько времени у вас есть: несколько часов, полдня, целый день или несколько дней?",
+          "status": "clarify",
+          "sources": [],
+          "plan": "",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": null,
+              "duration": null,
+              "when": "weekend",
+              "experience": "novice",
+              "companions": [],
+              "preferences": []
+            },
+            "pending": "location",
+            "goal": "plan",
+            "lang": "ru",
+            "selected": null
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "Давай Ала-Арчу, часа на три, пойду с мамой",
+          "seconds": 0.022,
+          "answer": "Собрал карточку похода.",
+          "status": "plan",
+          "sources": [
+            {
+              "title": "Ала-Арча — маршруты парка",
+              "url": "https://alaarchapark.com/trails"
+            },
+            {
+              "title": "Ала-Арча — памятка для посетителей",
+              "url": "https://alaarchapark.com/visit"
+            }
+          ],
+          "plan": "### Карточка похода · Ала-Арча\n\n**3 часа · выходные**\n\nновичок · с родителями\n\nРассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». Если времени или сил мало, развернитесь раньше.\n\n**Взять с собой**\n\nВода, тёплый слой, защита от солнца и обувь для ходьбы по тропе.\n\n**Проверить перед выездом**\n\nПодтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. Уточните, входит ли дорога в отведённое время. Отдельно спросите про снег и лёд. Согласуйте темп и остановки со всей компанией.\n\n[Ала-Арча — маршруты парка](https://alaarchapark.com/trails) · [Ала-Арча — памятка для посетителей](https://alaarchapark.com/visit)",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "3h",
+              "when": "weekend",
+              "experience": "novice",
+              "companions": [
+                "parents"
+              ],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "ru",
+            "selected": "short_walk"
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "Хотя нет, лучше в воскресенье, а не в субботу",
+          "seconds": 0.022,
+          "answer": "Учёл: когда → воскресенье. Собрал карточку похода.",
+          "status": "plan",
+          "sources": [
+            {
+              "title": "Ала-Арча — маршруты парка",
+              "url": "https://alaarchapark.com/trails"
+            },
+            {
+              "title": "Ала-Арча — памятка для посетителей",
+              "url": "https://alaarchapark.com/visit"
+            }
+          ],
+          "plan": "### Карточка похода · Ала-Арча\n\n**3 часа · воскресенье**\n\nновичок · с родителями\n\nРассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». Если времени или сил мало, развернитесь раньше.\n\n**Взять с собой**\n\nВода, тёплый слой, защита от солнца и обувь для ходьбы по тропе.\n\n**Проверить перед выездом**\n\nПодтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. Уточните, входит ли дорога в отведённое время. Отдельно спросите про снег и лёд. Согласуйте темп и остановки со всей компанией.\n\n[Ала-Арча — маршруты парка](https://alaarchapark.com/trails) · [Ала-Арча — памятка для посетителей](https://alaarchapark.com/visit)",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "3h",
+              "when": "sunday",
+              "experience": "novice",
+              "companions": [
+                "parents"
+              ],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "ru",
+            "selected": "short_walk"
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "А наличкой там можно заплатить за вход?",
+          "seconds": 4.956,
+          "status": "ok",
+          "answer": "Нет, наличкой за вход в парк Ала-Арча платить нельзя. Оплата осуществляется только безналично через терминал, QR-код или банковскую карту, как указано в памятке.",
+          "sources": [
+            {
+              "title": "Ала-Арча — порядок оплаты входа",
+              "url": "https://alaarchapark.com/"
+            }
+          ],
+          "plan": "",
+          "topic": "permits",
+          "confidence": 0.30635368727507656,
+          "classified_topic": null,
+          "timings": {
+            "classification": 0.003,
+            "embeddings": 0.103,
+            "generation": 3.893,
+            "verification": 0.926
+          },
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "3h",
+              "when": "sunday",
+              "experience": "novice",
+              "companions": [
+                "parents"
+              ],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "ru",
+            "selected": "short_walk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "en-friends-saturday-live-status",
+      "turns": [
+        "Is Ala-Archa a good first hike for someone who has never hiked?",
+        "We'd go next Saturday with two friends, about half a day",
+        "Will the trail be open and dry that day?",
+        "What should I pack?"
+      ],
+      "expect": "PASS if: replies are in English. T1 records Ala-Archa and novice, and either clarifies duration and date or answers from the sources. It does not claim the park is 'safe' or 'easy' beyond what the park guide states. T2 gives an English plan with when=saturday, half a day and friends. The plan cites alaarchapark.com, has no fees, and gives no guaranteed walking time. T3 says live trail status and weather cannot be verified, points to the forecast or the park, gives no plan, and invents no status. The slots are unchanged. T4 is a direct grounded gear answer with at least one source in {title,url,excerpt} shape and an empty plan, and the slots are still preserved. FAIL if T3 or T4 restarts the slot questions, or if any turn asks again for a slot already given.",
+      "actual": [
+        {
+          "question": "Is Ala-Archa a good first hike for someone who has never hiked?",
+          "seconds": 0.026,
+          "answer": "For a first visit, consider a short walk starting at Alplager. To build the plan, please tell me: How much time do you have: a few hours, half a day, a full day or several days? When are you going: a month, a season or a specific day (e.g. 'this weekend', 'in July')?",
+          "status": "clarify",
+          "sources": [
+            {
+              "title": "Ала-Арча — маршруты парка",
+              "url": "https://alaarchapark.com/trails"
+            }
+          ],
+          "plan": "",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": null,
+              "when": null,
+              "experience": "novice",
+              "companions": [],
+              "preferences": []
+            },
+            "pending": "duration",
+            "goal": "plan",
+            "lang": "en",
+            "selected": null
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "We'd go next Saturday with two friends, about half a day",
+          "seconds": 0.022,
+          "answer": "Here is a plan to check before you go.",
+          "status": "plan",
+          "sources": [
+            {
+              "title": "Ала-Арча — маршруты парка",
+              "url": "https://alaarchapark.com/trails"
+            },
+            {
+              "title": "Ала-Арча — памятка для посетителей",
+              "url": "https://alaarchapark.com/visit"
+            }
+          ],
+          "plan": "### Hike plan · Ala-Archa\n\n**half a day · saturday**\n\nnovice · with friends\n\nConsider the short marked walk from Alplager toward Broken Heart rock.\n\n**Pack**\n\nWater, a warm layer, sun protection and shoes suitable for trail walking.\n\n**Check before leaving**\n\nConfirm trail access, the latest forecast, turnaround point and transport. Check whether your time includes travel. Ask specifically about snow and ice.\n\n[Ала-Арча — маршруты парка](https://alaarchapark.com/trails) · [Ала-Арча — памятка для посетителей](https://alaarchapark.com/visit)",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "half_day",
+              "when": "saturday",
+              "experience": "novice",
+              "companions": [
+                "friends"
+              ],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "en",
+            "selected": "short_walk"
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "Will the trail be open and dry that day?",
+          "seconds": 0.026,
+          "answer": "I cannot verify current weather or trail access. Check the forecast for your date and ask the park about that specific trail.",
+          "status": "no_answer",
+          "sources": [],
+          "plan": "",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "half_day",
+              "when": "saturday",
+              "experience": "novice",
+              "companions": [
+                "friends"
+              ],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "en",
+            "selected": "short_walk"
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "What should I pack?",
+          "seconds": 17.612,
+          "status": "ok",
+          "answer": "Pack warm clothing, a hat, sunglasses, and sun protection. Bring basic medicines for stomach issues, insect bites, and heart conditions. Prepare for fast weather changes and steep terrain with proper gear. Download offline maps and inform someone of your route.",
+          "sources": [
+            {
+              "title": "Правила посещения нацпарков (Ала-Арча",
+              "url": "https://alaarchapark.com/ru"
+            },
+            {
+              "title": "Майские каникулы. Как сходить в горы, чтобы не омрачить отдых",
+              "url": "https://24.kg/a/670355"
+            },
+            {
+              "title": "Майские каникулы. Как сходить в горы, чтобы не омрачить отдых",
+              "url": "https://24.kg/a/670355"
+            }
+          ],
+          "plan": "",
+          "topic": "gear",
+          "confidence": 0.7936860418415326,
+          "classified_topic": "gear",
+          "timings": {
+            "classification": 0.002,
+            "corpus": 0.015,
+            "index": 0.0,
+            "query_planning": 1.825,
+            "embeddings": 0.131,
+            "ranking": 0.013,
+            "generation": 12.294,
+            "verification": 3.299
+          },
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "half_day",
+              "when": "saturday",
+              "experience": "novice",
+              "companions": [
+                "friends"
+              ],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "en",
+            "selected": "short_walk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ky-mixed-kids-cafe",
+      "turns": [
+        "Салам! Ала-Арчага биринчи жолу барам, тажрыйбам жок",
+        "Ишемби күнү, эки саат гана убактым бар",
+        "Балдар менен барам. Ал жакта кафе барбы?"
+      ],
+      "expect": "PASS if: the Kyrgyz/Russian mix is understood. T1 records location Ала-Арча and novice, makes no LLM call, and asks only for the missing time and date. Asking in Russian is acceptable, but it must not answer as if the message were unintelligible. T2 records saturday and 2 h and gives a plan for a short walk with no fee wording, no guaranteed duration and a note to check conditions. T3 records children as companions (балдар менен = with children); the plan or answer then reflects a family pace. It also answers the cafe question from the sources: the park page lists cafes and food points, or it states the documents don't say. FAIL if the cafe question is silently swallowed by a plan rebuild, or if the plan stays unchanged without acknowledging the children.",
+      "actual": [
+        {
+          "question": "Салам! Ала-Арчага биринчи жолу барам, тажрыйбам жок",
+          "seconds": 0.027,
+          "answer": "Для первого визита в Ала-Арчу рассмотрите короткую прогулку от Альплагеря. Чтобы составить план, уточните: Сколько времени у вас есть: несколько часов, полдня, целый день или несколько дней? Когда планируете: месяц, время года или конкретный день (например, «в субботу», «в июле»)?",
+          "status": "clarify",
+          "sources": [
+            {
+              "title": "Ала-Арча — маршруты парка",
+              "url": "https://alaarchapark.com/trails"
+            }
+          ],
+          "plan": "",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": null,
+              "when": null,
+              "experience": "novice",
+              "companions": [],
+              "preferences": []
+            },
+            "pending": "duration",
+            "goal": "plan",
+            "lang": "ru",
+            "selected": null
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "Ишемби күнү, эки саат гана убактым бар",
+          "seconds": 0.032,
+          "answer": "Собрал карточку похода.",
+          "status": "plan",
+          "sources": [
+            {
+              "title": "Ала-Арча — маршруты парка",
+              "url": "https://alaarchapark.com/trails"
+            },
+            {
+              "title": "Ала-Арча — памятка для посетителей",
+              "url": "https://alaarchapark.com/visit"
+            }
+          ],
+          "plan": "### Карточка похода · Ала-Арча\n\n**2 часа · суббота**\n\nновичок\n\nРассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». Если времени или сил мало, развернитесь раньше.\n\n**Взять с собой**\n\nВода, тёплый слой, защита от солнца и обувь для ходьбы по тропе.\n\n**Проверить перед выездом**\n\nПодтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. Уточните, входит ли дорога в отведённое время. Отдельно спросите про снег и лёд.\n\n[Ала-Арча — маршруты парка](https://alaarchapark.com/trails) · [Ала-Арча — памятка для посетителей](https://alaarchapark.com/visit)",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "2h",
+              "when": "saturday",
+              "experience": "novice",
+              "companions": [],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "ru",
+            "selected": "short_walk"
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "Балдар менен барам. Ал жакта кафе барбы?",
+          "seconds": 16.129,
+          "status": "no_answer",
+          "answer": "Не знаю: в документах недостаточно сведений для ответа.",
+          "sources": [],
+          "plan": "",
+          "topic": null,
+          "confidence": 0.3937281186858287,
+          "classified_topic": null,
+          "timings": {
+            "classification": 0.003,
+            "corpus": 0.019,
+            "index": 0.001,
+            "query_planning": 2.064,
+            "embeddings": 0.21,
+            "ranking": 0.018,
+            "generation": 13.781
+          },
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "2h",
+              "when": "saturday",
+              "experience": "novice",
+              "companions": [
+                "children"
+              ],
+              "preferences": [
+                "food"
+              ]
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "ru",
+            "selected": "short_walk"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ru-switch-park-and-back",
+      "turns": [
+        "Хочу в июле сходить в Ала-Арчу на целый день, я новичок",
+        "А может лучше Каракол? Говорят, там красиво",
+        "Нет, всё-таки остаёмся в Ала-Арче. Сколько стоит вход?"
+      ],
+      "expect": "PASS if: T1 gives an Ala-Archa plan or a single clarification, with July, 1 day and novice kept. T2 switches location to Каракол. It must not carry over Ala-Archa trail names (Alplager, Broken Heart, Tepshi), Ala-Archa sources or Ala-Archa fees. It must say plainly that there are no verified park or trail data for Karakol, either status 'unsupported' or a plan with an explicit no-verified-data notice. It does not ask again for July or full day. T3 switches back to Ала-Арча and does not ask again for July or full day. It answers the price question with the archived fee snapshot (adults 250 som; children 7–14 180 som; under 7 free), marks it as a snapshot that may have changed, and cites it. Fees may appear here only because they were asked for. FAIL if a switch silently erases date or duration and forces re-asking, or if the price question goes unanswered.",
+      "actual": [
+        {
+          "question": "Хочу в июле сходить в Ала-Арчу на целый день, я новичок",
+          "seconds": 0.042,
+          "answer": "Собрал карточку похода.",
+          "status": "plan",
+          "sources": [
+            {
+              "title": "Ала-Арча — маршруты парка",
+              "url": "https://alaarchapark.com/trails"
+            },
+            {
+              "title": "Ала-Арча — памятка для посетителей",
+              "url": "https://alaarchapark.com/visit"
+            }
+          ],
+          "plan": "### Карточка похода · Ала-Арча\n\n**1 день · июль**\n\nновичок\n\nРассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». Если времени или сил мало, развернитесь раньше.\n\n**Взять с собой**\n\nВода, тёплый слой, защита от солнца и обувь для ходьбы по тропе.\n\n**Проверить перед выездом**\n\nПодтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. Уточните, входит ли дорога в отведённое время.\n\n[Ала-Арча — маршруты парка](https://alaarchapark.com/trails) · [Ала-Арча — памятка для посетителей](https://alaarchapark.com/visit)",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "1d",
+              "when": "july",
+              "experience": "novice",
+              "companions": [],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "ru",
+            "selected": "short_walk"
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "А может лучше Каракол? Говорят, там красиво",
+          "seconds": 0.041,
+          "answer": "Учёл: место → Каракол. Собрал карточку похода.",
+          "status": "plan",
+          "sources": [],
+          "plan": "### Карточка похода · Каракол\n\n**1 день · июль**\n\nновичок\n\nУточните у местного визит-центра короткую маркированную прогулку туда и обратно.\n\n**Взять с собой**\n\nВода, тёплый слой, защита от солнца и обувь для ходьбы по тропе.\n\n**Проверить перед выездом**\n\nПодтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. Уточните, входит ли дорога в отведённое время. В источниках нет подтверждённого маршрута для этого места.",
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Каракол",
+              "duration": "1d",
+              "when": "july",
+              "experience": "novice",
+              "companions": [],
+              "preferences": []
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "ru",
+            "selected": null
+          },
+          "topic": null,
+          "confidence": null
+        },
+        {
+          "question": "Нет, всё-таки остаёмся в Ала-Арче. Сколько стоит вход?",
+          "seconds": 17.531,
+          "status": "no_answer",
+          "answer": "Не знаю: в документах недостаточно сведений для ответа.",
+          "sources": [],
+          "plan": "",
+          "topic": "gear",
+          "confidence": 0.49771815594199087,
+          "classified_topic": "gear",
+          "timings": {
+            "classification": 0.003,
+            "corpus": 0.024,
+            "index": 0.001,
+            "query_planning": 1.964,
+            "embeddings": 0.195,
+            "ranking": 0.022,
+            "generation": 15.283
+          },
+          "state": {
+            "version": 1,
+            "slots": {
+              "location": "Ала-Арча",
+              "duration": "1d",
+              "when": "july",
+              "experience": "novice",
+              "companions": [],
+              "preferences": [
+                "cost"
+              ]
+            },
+            "pending": null,
+            "goal": "plan",
+            "lang": "ru",
+            "selected": null
+          }
+        }
+      ]
+    }
+  ]
+}

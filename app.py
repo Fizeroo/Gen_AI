@@ -28,7 +28,7 @@ def render_sources(sources, answer):
                     st.text(excerpt)
 
 
-def render_reply(reply, index, latest):
+def render_reply(reply):
     with st.chat_message("assistant"):
         answer = reply.get("answer", "")
         if answer:
@@ -37,12 +37,20 @@ def render_reply(reply, index, latest):
         if plan:
             with st.container(border=True):
                 st.markdown(plan)
-                if latest:
-                    st.download_button(
-                        "Скачать план", plan, file_name="tian-shan-plan.md",
-                        mime="text/markdown", key=f"download-{index}", on_click="ignore",
-                    )
         render_sources(reply.get("sources", []), answer)
+
+
+def render_download(messages):
+    if not messages:
+        return
+    keys = ("location", "duration", "when", "experience", "companions")
+    current = messages[-1][1]["state"].get("slots", {})
+    for _, reply in reversed(messages):
+        previous = reply["state"].get("slots", {})
+        if reply.get("plan") and all(current.get(key) == previous.get(key) for key in keys):
+            st.download_button("Скачать план", reply["plan"], file_name="tian-shan-plan.md",
+                               mime="text/markdown", key="download_hike", on_click="ignore")
+            return
 
 
 def clear_hike():
@@ -60,20 +68,20 @@ def hike_view():
         st.caption("Например, «Хочу впервые сходить в Ала-Арчу» или «Как там оплачивается вход?»")
     if messages or prompt:
         st.button("Начать заново", icon=":material/restart_alt:", on_click=clear_hike)
-    for index, (question, reply) in enumerate(messages):
+    for question, reply in messages:
         with st.chat_message("user"):
             st.write(question)
-        render_reply(reply, index, not prompt and index == len(messages) - 1)
-    if not prompt or not prompt.strip():
-        return
-    question = prompt.strip()
-    with st.chat_message("user"):
-        st.write(question)
-    with st.spinner("Подбираю сведения для вашего вопроса…", show_time=True):
-        reply = respond(question, st.session_state.get("hike_dialogue"))
-    st.session_state.hike_dialogue = reply["state"]
-    messages.append((question, reply))
-    render_reply(reply, len(messages) - 1, latest=True)
+        render_reply(reply)
+    if prompt and prompt.strip():
+        question = prompt.strip()
+        with st.chat_message("user"):
+            st.write(question)
+        with st.spinner("Подбираю сведения для вашего вопроса…", show_time=True):
+            reply = respond(question, st.session_state.get("hike_dialogue"))
+        st.session_state.hike_dialogue = reply["state"]
+        messages.append((question, reply))
+        render_reply(reply)
+    render_download(messages)
 
 
 def system_view():
