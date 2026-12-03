@@ -1,5 +1,6 @@
 """Local document QA using LM Studio's OpenAI-compatible HTTP endpoints."""
 import csv
+from contextlib import contextmanager
 from hashlib import sha256
 import json
 import logging
@@ -8,6 +9,7 @@ from functools import lru_cache
 from pathlib import Path
 import re
 from threading import Lock
+from time import perf_counter
 from urllib.parse import urlsplit
 from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_opener
 from retrieval import bm25_scores, english_terms, rank
@@ -178,9 +180,19 @@ def _grounded(base, model, question, answer, sources):
     return decision.casefold() == "yes"
 
 
-def _generate(base, model, question, chunks, ranked):
+@contextmanager
+def _measure(timings, phase):
+    start = perf_counter()
+    try:
+        yield
+    finally:
+        if timings is not None:
+            timings[phase] = timings.get(phase, 0.0) + perf_counter() - start
+
+
+def _generate(base, model, question, chunks, ranked, timings=None):
     context = _context(chunks, ranked)
-    response = _post(base, "/chat/completions", {
+    payload = {
         "model": model,
         "temperature": 0,
         "max_tokens": 260,
@@ -206,7 +218,9 @@ def _generate(base, model, question, chunks, ranked):
                 "question": question.strip(), "passages": context,
             }, ensure_ascii=False)},
         ],
-    })
+    }
+    with _measure(timings, "generation"):
+        response = _post(base, "/chat/completions", payload)
     content = response["choices"][0]["message"]["content"].strip()
     if content.startswith("```") and content.endswith("```"):
         content = content.split("\n", 1)[1][:-3].strip()
@@ -226,12 +240,14 @@ def _generate(base, model, question, chunks, ranked):
     cited_numbers = _quantities(" ".join(source["excerpt"] for source in sources))
     if not _quantities(answer) <= cited_numbers | _quantities(question):
         return _result("no_answer", NO_ANSWER)
-    if not _grounded(base, model, question, answer, sources):
+    with _measure(timings, "verification"):
+        supported = _grounded(base, model, question, answer, sources)
+    if not supported:
         return _result("no_answer", NO_ANSWER)
     return _result("ok", answer, sources)
 
 
-def ask_docs(question, topic=None, *, trace=None):
+def ask_docs(question, topic=None, *, trace=None, timings=None, passages=None):
     """Search across topics, with a small ranking bonus for the selected topic."""
     if not isinstance(question, str) or not question.strip():
         return _result("error", "Введите непустой вопрос.")
@@ -249,14 +265,36 @@ def ask_docs(question, topic=None, *, trace=None):
         if not -1 <= min_score <= 1:
             raise ValueError("Cosine threshold must be between -1 and 1")
 
+        if passages:
+            chunks = tuple((topic, p["title"], p["url"], p["excerpt"]) for p in passages)
+            texts = [*(document_prefix + chunk[3] for chunk in chunks), query_prefix + question.strip()]
+            with _measure(timings, "embeddings"):
+                features = _embed(base, texts, "", model)
+            scores = features[:-1] @ features[-1]
+            ranked = sorted((i for i in range(len(chunks)) if scores[i] >= min_score),
+                            key=lambda i: -scores[i])
+            if trace is not None:
+                trace.extend({**item, "url": chunks[i][2], "cosine": float(scores[i])}
+                             for item, i in zip(_context(chunks, ranked), ranked))
+            if ranked:
+                return _generate(base, chat_model, question, chunks, ranked, timings)
+            return _result("no_answer", NO_ANSWER)
+
         # The immutable snapshot keys the embeddings and also supplies the cited text.
+        started = perf_counter()
         chunks = tuple(_chunks())
-        with INDEX_LOCK:
-            matrix, vectorizer, lexical_index = _index(base, model, document_prefix, chunks)
+        if timings is not None:
+            timings["corpus"] = perf_counter() - started
+        with _measure(timings, "index"):
+            with INDEX_LOCK:
+                matrix, vectorizer, lexical_index = _index(base, model, document_prefix, chunks)
         alternate = english_terms(question)
-        supplemental = _search_queries(base, chat_model, question.strip())
+        with _measure(timings, "query_planning"):
+            supplemental = _search_queries(base, chat_model, question.strip())
         texts = [question.strip(), *supplemental] + ([alternate] if alternate else [])
-        dense = matrix @ _embed(base, texts, query_prefix, model).T
+        with _measure(timings, "embeddings"):
+            dense = matrix @ _embed(base, texts, query_prefix, model).T
+        started = perf_counter()
         scores = dense[:, 0]
         lexical_query = vectorizer.transform([question])
         lexical_scores = (lexical_index @ lexical_query.T).toarray().ravel()
@@ -276,11 +314,13 @@ def ask_docs(question, topic=None, *, trace=None):
             i for position in range(TOP_K) for ranking in (keyword_hits, *expanded, bilingual, legacy)
             for i in ranking[position:position + 1]
         ))[:TOP_K]
+        if timings is not None:
+            timings["ranking"] = perf_counter() - started
         if trace is not None:
             trace.extend({**item, "url": chunks[i][2], "cosine": float(scores[i])}
                          for item, i in zip(_context(chunks, ranked), ranked))
         if ranked:
-            return _generate(base, chat_model, question, chunks, ranked)
+            return _generate(base, chat_model, question, chunks, ranked, timings)
         return _result("no_answer", NO_ANSWER)
     except FileNotFoundError:
         return _result("error", "Корпус не установлен. Распакуйте RAG_project.zip по инструкции в README.")

@@ -1,114 +1,112 @@
-"""Local Streamlit interface for the Tian Shan Trail Assistant."""
-
+﻿"""Local Streamlit interface for planning hikes and comparing expeditions."""
 from urllib.parse import urlsplit
 
 import streamlit as st
 
-from classifier import TOPIC_LABELS, classify
-from rag import ask_docs
-from summit import ROLES, explain_prediction, predict_success
+from classifier import TOPIC_LABELS
+from dialogue import respond
 
-SEASONS = {"Spring": "Весна", "Summer": "Лето", "Autumn": "Осень", "Winter": "Зима"}
-DEMO_QUESTION = "На какой высоте ночёвки CDC отмечает риск горной болезни у неакклиматизированных людей?"
-
-
-def profile_form():
-    with st.form("profile"):
-        left, right = st.columns(2)
-        height = left.number_input("Высота вершины, м", value=8000, step=1, key="height")
-        season = right.selectbox("Сезон", SEASONS, format_func=SEASONS.get)
-        age = left.number_input("Возраст, лет", value=35, step=1, key="age")
-        sex = right.selectbox("Пол в данных экспедиций", ["M", "F"],
-                              format_func={"M": "Мужской", "F": "Женский"}.get)
-        roles = list(ROLES)
-        role = left.selectbox("Роль в экспедиции", roles, index=roles.index("Climber"),
-                              format_func={"Climber": "Восходитель", "Leader": "Руководитель",
-                                           "Deputy Leader": "Заместитель", "Member": "Участник",
-                                           "Unknown": "Другая роль"}.get)
-        oxygen = right.checkbox("Планирую использовать кислород", value=True)
-        st.caption("Модель принимает высоты 5407–8850 м и возраст 15–80 лет.")
-        submitted = st.form_submit_button("Рассчитать", type="primary")
-    if submitted:
-        profile = (height, season, age, sex, oxygen, role)
-        try:
-            probability = predict_success(*profile)
-            explanation = explain_prediction(*profile)
-        except ValueError as exc:
-            st.session_state.pop("prediction", None)
-            st.error(str(exc))
-        else:
-            st.session_state.prediction = (profile, probability, explanation)
+HIKE = "Мой первый поход"
+EXPEDITIONS = "Сравнить исторические экспедиции"
+SYSTEM = "Как работает система"
 
 
-def render_answer(item):
+def render_sources(sources, answer):
+    if not sources:
+        return
+    by_url = {}
+    for source in sources:
+        if urlsplit(source["url"]).scheme in {"https", "http"}:
+            by_url.setdefault(source["url"], []).append(source)
+    if not by_url:
+        return
+    with st.expander("Источники"):
+        for url, passages in by_url.items():
+            st.link_button(passages[0]["title"], url)
+            for excerpt in dict.fromkeys(passage["excerpt"] for passage in passages):
+                if " ".join(excerpt.split()) != " ".join(answer.split()):
+                    st.text(excerpt)
+
+
+def render_reply(reply, index, latest):
     with st.chat_message("assistant"):
-        prediction = item.get("prediction")
-        if prediction:
-            profile, probability, _ = prediction
-            height = profile[0]
-            oxygen = "с кислородом" if profile[4] else "без кислорода"
-            st.markdown(
-                f"Для сохранённого профиля на **{height} м**, {oxygen}, "
-                f"модель по гималайским экспедициям оценивает достижение вершины "
-                f"в **{probability:.1%}**. Для планирования этого восхождения "
-                "сверьте свой вопрос с приведённым ниже материалом."
-            )
-        result = item["result"]
-        if result["status"] == "ok":
-            st.text(result["answer"])
-            for source in result["sources"]:
-                with st.expander(source["title"]):
-                    st.text(source["excerpt"])
-                    if urlsplit(source["url"]).scheme in {"http", "https"}:
-                        st.link_button("Открыть источник", source["url"])
-        elif result["status"] == "no_answer":
-            st.info("В материалах не найдено подтверждение для ответа на этот вопрос.")
-        else:
-            st.warning("Сервис ответов по документам временно недоступен.")
-            if result.get("answer"):
-                with st.expander("Технические сведения"):
-                    st.text(result["answer"])
-        routing = item["routing"]
-        topic = TOPIC_LABELS.get(routing["topic"], "Поиск по всем темам")
-        st.caption(f"{topic} · оценка классификатора {routing['confidence']:.0%}")
+        answer = reply.get("answer", "")
+        if answer:
+            st.write(answer)
+        plan = reply.get("plan")
+        if plan:
+            with st.container(border=True):
+                st.markdown(plan)
+                if latest:
+                    st.download_button(
+                        "Скачать план", plan, file_name="tian-shan-plan.md",
+                        mime="text/markdown", key=f"download-{index}", on_click="ignore",
+                    )
+        render_sources(reply.get("sources", []), answer)
+
+
+def clear_hike():
+    st.session_state.pop("hike_dialogue", None)
+    st.session_state.pop("hike_messages", None)
+
+
+def hike_view():
+    st.title(HIKE)
+    st.write("Соберите план прогулки в Кыргызстане. Расскажите, куда хотите пойти, или задайте один вопрос о парке и маршруте.")
+    messages = st.session_state.setdefault("hike_messages", [])
+    prompt = st.chat_input("Куда хотите пойти?", max_chars=1000, key="hike_question",
+                           submit_mode="disable")
+    if not messages:
+        st.caption("Например, «Хочу впервые сходить в Ала-Арчу» или «Как там оплачивается вход?»")
+    if messages or prompt:
+        st.button("Начать заново", icon=":material/restart_alt:", on_click=clear_hike)
+    for index, (question, reply) in enumerate(messages):
+        with st.chat_message("user"):
+            st.write(question)
+        render_reply(reply, index, not prompt and index == len(messages) - 1)
+    if not prompt or not prompt.strip():
+        return
+    question = prompt.strip()
+    with st.chat_message("user"):
+        st.write(question)
+    with st.spinner("Подбираю сведения для вашего вопроса…", show_time=True):
+        reply = respond(question, st.session_state.get("hike_dialogue"))
+    st.session_state.hike_dialogue = reply["state"]
+    messages.append((question, reply))
+    render_reply(reply, len(messages) - 1, latest=True)
+
+
+def system_view():
+    st.title(SYSTEM)
+    st.write("Классификатор TF-IDF и логистической регрессии подсказывает тему поиска. "
+             "LM Studio локально строит эмбеддинги и формулирует ответы по корпусу. "
+             "Исследовательская модель работает с записями исторических гималайских экспедиций.")
+    for question, reply in st.session_state.get("hike_messages", []):
+        with st.expander(question):
+            topic = TOPIC_LABELS.get(reply.get("topic"), "Все темы")
+            confidence = reply.get("confidence")
+            st.write(f"{topic} · уверенность {confidence:.0%}" if confidence is not None
+                     else "Уточнение или локальный план")
+            st.json({key: reply[key] for key in
+                     ("status", "classified_topic", "state", "timings", "retrieval") if key in reply})
+    st.caption("Разбор экспериментов, наборы вопросов и параметры запуска находятся в README.")
 
 
 def main():
     st.set_page_config(page_title="Tian Shan Trail Assistant", page_icon="⛰️")
-    st.title("Tian Shan Trail Assistant")
-    st.caption("Справочник по походам в Кыргызстане и оценка достижения вершины")
-    st.subheader("Профиль восхождения")
-    profile_form()
-    prediction = st.session_state.get("prediction")
-    if prediction:
-        _, probability, explanation = prediction
-        st.metric("Оценка достижения вершины", f"{probability:.1%}")
-        with st.expander("Как меняется оценка", expanded=True):
-            for line in explanation:
-                st.write(line)
-    st.subheader("Вопрос по маршруту или подготовке")
-    st.caption("Можно спросить без профиля. Русский, English и частичная поддержка кыргызского.")
-    include = st.checkbox("Включить сохранённый прогноз в ответ", value=False,
-                          disabled=not prediction, key="include_prediction")
-    demo = st.button("Спросить о риске высоты") if prediction else False
-    messages = st.session_state.setdefault("messages", [])
-    for item in messages:
-        with st.chat_message("user"):
-            st.text(item["question"])
-        render_answer(item)
-    entered = st.chat_input("Ваш вопрос", max_chars=1000, key="question", submit_mode="disable")
-    question = DEMO_QUESTION if demo else (entered or "").strip()
-    if not question:
-        return
-    with st.chat_message("user"):
-        st.text(question)
-    with st.spinner("Ищем подтверждение в документах…", show_time=True):
-        routing = classify(question)
-        result = ask_docs(question, routing["topic"])
-    item = {"question": question, "routing": routing, "result": result,
-            "prediction": prediction if demo or include else None}
-    messages.append(item)
-    render_answer(item)
+    st.caption("Tian Shan Trail Assistant")
+    section = st.segmented_control(
+        "Раздел", [HIKE, EXPEDITIONS, SYSTEM], default=HIKE,
+        key="section", label_visibility="collapsed", wrap=True,
+    )
+    if section == EXPEDITIONS:
+        from expedition_view import render_expeditions
+
+        render_expeditions()
+    elif section == SYSTEM:
+        system_view()
+    else:
+        hike_view()
 
 
 if __name__ == "__main__":

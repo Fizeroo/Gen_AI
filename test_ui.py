@@ -1,51 +1,47 @@
-import unittest
+﻿import unittest
 from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
 
 class InterfaceTests(unittest.TestCase):
-    def test_prediction_boundaries_and_validation(self):
-        app = AppTest.from_file("app.py", default_timeout=60).run()
+    def make_app(self):
+        return AppTest.from_file("app.py", default_timeout=90).run()
+
+    def test_hike_is_the_default_entry_point(self):
+        app = self.make_app()
         self.assertFalse(app.exception)
-        app.button[0].click().run()
-        self.assertEqual(app.metric[0].value, "54.8%")
-        for height, age in [(5407, 15), (8850, 80)]:
-            app.number_input(key="height").set_value(height)
-            app.number_input(key="age").set_value(age)
-            app.button[0].click().run()
-            self.assertFalse(app.error)
-            self.assertTrue(app.metric)
-        for height, age in [(8000, 81), (3800, 35)]:
-            app.number_input(key="height").set_value(height)
-            app.number_input(key="age").set_value(age)
-            app.button[0].click().run()
-            self.assertTrue(app.error)
-            self.assertFalse(app.metric)
+        self.assertEqual(app.title[0].value, "Мой первый поход")
+        self.assertTrue(app.chat_input)
+        self.assertFalse(app.number_input)
 
-    def test_docs_only_and_server_error(self):
-        result = {"status": "error", "answer": "Connection refused", "sources": []}
-        with patch("rag.ask_docs", return_value=result) as ask:
-            app = AppTest.from_file("app.py", default_timeout=60).run()
-            app.chat_input[0].set_value("Что взять для похода на 3800 м?").run()
-            self.assertTrue(app.warning)
-            self.assertFalse(app.metric)
-            ask.assert_called_once()
-
-    def test_one_reply_contains_prediction_and_citation(self):
-        source = {"title": "Example source", "url": "https://example.org/",
-                  "excerpt": "Example source excerpt"}
-        result = {"status": "ok", "answer": "Example grounded answer", "sources": [source]}
-        with patch("rag.ask_docs", return_value=result) as ask:
-            app = AppTest.from_file("app.py", default_timeout=60).run()
-            app.button[0].click().run()
-            app.button[1].click().run()
-            reply = app.chat_message[1]
-            self.assertIn("54.8%", reply.markdown[0].value)
-            self.assertIn(result["answer"], [text.value for text in reply.text])
-            self.assertIn(source["excerpt"], [text.value for text in reply.text])
+    def test_chat_preserves_state_and_renders_download(self):
+        saved = {"place": "Ала-Арча", "experience": "новичок"}
+        with patch("dialogue.respond", side_effect=[
+            {"answer": "Сколько времени у вас есть?", "state": saved, "sources": [],
+             "status": "clarification", "topic": None, "confidence": .25},
+            {"answer": "Вот план.", "state": {**saved, "hours": 3}, "sources": [],
+             "status": "ok", "plan": "## Ала-Арча · 3 часа", "topic": "gear", "confidence": .65},
+        ]) as respond:
+            app = self.make_app()
+            app.chat_input[0].set_value("Хочу впервые в Ала-Арчу").run()
+            app.chat_input[0].set_value("Часа три").run()
             self.assertFalse(app.exception)
-            ask.assert_called_once()
+            self.assertEqual(respond.call_args.args, ("Часа три", saved))
+            self.assertTrue(app.get("download_button"))
+            self.assertNotIn("65%", " ".join(element.value for element in app.markdown))
+
+    def test_hike_can_start_over(self):
+        with patch("dialogue.respond", return_value={
+            "answer": "Куда вы хотите пойти?", "state": {"hours": 3},
+            "sources": [], "status": "clarification",
+        }):
+            app = self.make_app()
+            app.chat_input[0].set_value("Помоги с первым походом").run()
+            next(button for button in app.button if button.label == "Начать заново").click().run()
+            self.assertFalse(app.exception)
+            self.assertFalse(app.chat_message)
+            self.assertNotIn("hike_dialogue", app.session_state)
 
 
 if __name__ == "__main__":

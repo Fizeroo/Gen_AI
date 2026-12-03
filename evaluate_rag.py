@@ -17,15 +17,23 @@ def main():
     parser.add_argument("--cases", type=Path, default=ROOT / "gold.csv")
     parser.add_argument("--trace", action="store_true", help="Store exact model context locally.")
     parser.add_argument("--jobs", type=int, choices=(1, 2), default=1)
+    parser.add_argument("--dialogue", action="store_true",
+                        help="Use the same first-turn dialogue handler as the hiking page.")
     args = parser.parse_args()
     with args.cases.open(encoding="utf-8-sig", newline="") as stream:
         gold = json.load(stream) if args.cases.suffix == ".json" else list(csv.DictReader(stream))
 
     def evaluate(case):
-        routing = classify(case["question"])
         started = perf_counter()
         context = [] if args.trace else None
-        actual = ask_docs(case["question"], routing["topic"], trace=context)
+        if args.dialogue:
+            from dialogue import respond
+
+            actual = respond(case["question"], None)
+            routing = {"topic": actual.get("topic"), "confidence": actual.get("confidence", 0)}
+        else:
+            routing = classify(case["question"])
+            actual = ask_docs(case["question"], routing["topic"], trace=context)
         elapsed = round(perf_counter() - started, 3)
         status_match = actual["status"] == case["expected_status"]
         expected_urls = case.get("expected_url", "").split()
@@ -37,7 +45,7 @@ def main():
             "actual": actual, "status_match": status_match,
             "source_match": source_match, "answer_correct": None, "review_reason": None,
         }
-        if context is not None:
+        if context is not None and not args.dialogue:
             row["context"] = context
         return row
 
