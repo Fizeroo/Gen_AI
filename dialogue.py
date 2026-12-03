@@ -355,6 +355,8 @@ _LIVE = re.compile(r"прогноз|погод\w*.*(?:сегодня|завтр�
 _VAGUE = re.compile(r"^(?:ну как там|что мне делать|помоги|any advice|help me)[?! .]*$", re.I)
 _NARROW = re.compile(r"^\s*(?:что взять|как оплат|как добрат|как доех|сколько стоит|"
                      r"what (?:should i|to) (?:bring|pack)|how (?:do i|to) (?:pay|get))", re.I)
+_BROAD = re.compile(r"спланир|состав\w*.*план|перв\w*.*поход|как.*впервые|"
+                    r"plan\b|itinerary|first.*hike", re.I)
 
 
 def _ask(text, state, ask_docs):
@@ -443,7 +445,8 @@ def respond(text, state=None, *, ask_docs=None):
             if pending == "location" and not _DONT_KNOW.fullmatch(text) and not found:
                 found["location"] = reply[:80]
     is_question = bool(_QUESTION.search(text))
-    plan_intent = bool(_PLAN.search(text)) and not _NARROW.search(text)
+    plan_intent = bool(_PLAN.search(text) and (not is_question or _BROAD.search(text))
+                       and not _NARROW.search(text))
     if _LIVE.search(text):
         return _reply(state, ("I cannot verify current weather or trail access. Check the forecast for "
                               "your date and ask the park about that specific trail."
