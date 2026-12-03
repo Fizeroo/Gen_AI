@@ -11,11 +11,11 @@ class CitationTests(unittest.TestCase):
         ("health", "Safety guide", "https://example.org/health", "Original source text."),
     ]
 
-    def generate(self, answer, citations):
+    def generate(self, answer, citations, grounded=True):
         response = {"choices": [{"message": {"content": json.dumps({
             "answer": answer, "citations": citations,
         })}}]}
-        with patch("rag._post", return_value=response):
+        with patch("rag._post", return_value=response), patch("rag._grounded", return_value=grounded):
             return _generate("http://127.0.0.1:1234/v1", "test", "Question?", self.chunks, [1, 0])
 
     def test_citation_id_selects_original_passage(self):
@@ -39,3 +39,8 @@ class CitationTests(unittest.TestCase):
 
     def test_trailing_model_citation_marker_is_stripped(self):
         self.assertEqual(self.generate("Supported fact. ID: [1].", [1])["answer"], "Supported fact.")
+
+    def test_semantic_rejection_is_a_refusal(self):
+        result = self.generate("A claim about a different location.", [1], grounded=False)
+        self.assertEqual(result["status"], "no_answer")
+        self.assertEqual(result["sources"], [])
