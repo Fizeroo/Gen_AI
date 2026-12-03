@@ -1,6 +1,6 @@
 # Gen_AI RAG
 
-`rag.ask_docs(question, topic=None)` returns a dict with `status`, `answer`, and `sources`. Status is `ok`, `no_answer`, or `error`. Each source has `title`, `url`, and `excerpt`. Use `health`, `permits`, `weather`, or `gear` to try that topic first. If the topic has no qualifying passage or the model abstains, retrieval widens across topics. With `None`, retrieval starts across all topics.
+`rag.ask_docs(question, topic=None)` returns a dict with `status`, `answer`, and `sources`. Status is `ok`, `no_answer`, or `error`. Each source has `title`, `url`, and `excerpt`. Search combines LM Studio embedding similarity with a small character TF-IDF bonus for shared terms and a small bonus for the predicted topic. Every topic remains eligible.
 
 ## Local setup
 
@@ -10,7 +10,7 @@ Use a Python environment with NumPy installed. From this worktree, extract the d
 tar -xf "C:/path/to/RAG_project.zip" --strip-components 1 RAG_project/docs
 ```
 
-In LM Studio, load Qwen2.5-1.5B-Instruct GGUF and a compatible embedding GGUF for multilingual-e5-small or BGE-M3, then start its local HTTP server. Use the exact served IDs from `/v1/models`, or assign aliases with [`lms load --identifier`](https://lmstudio.ai/docs/cli/local-models/load).
+In LM Studio, load Qwen2.5-1.5B-Instruct GGUF with an 8192-token context and janusz-bit multilingual-e5-small Q8_0 with a 512-token context, then start the loopback HTTP server. Use the exact served IDs from `/v1/models`, or assign aliases with [`lms load --identifier`](https://lmstudio.ai/docs/cli/local-models/load). The cstr E5 conversion failed to load on this Windows machine.
 
 ```powershell
 (Invoke-RestMethod http://127.0.0.1:1234/v1/models).data | Select-Object id
@@ -26,7 +26,7 @@ The in-memory index rebuilds when indexed text or citation metadata changes, or 
 
 ## Evaluation and provenance
 
-`gold.csv` preserves all 20 original questions. The topic is a routing hint. Evidence notes explain coverage gaps, and the gear question accepts a supported navigation answer or an expanded packing answer citing the mountain safety article. The evaluator checks expected status and links, exits nonzero on a mismatch, and saves generated answers for manual review. Citations are checked against retrieved text. Semantic correctness and model abstention require a live run.
+`gold.csv` preserves all 20 original questions. The evaluator routes each input through the trained classifier, records status, links, and timing, exits nonzero on a status or expected-link mismatch, and saves generated answers for manual review. Review semantic support and every citation separately. The gear question's accepted sources allow a navigation answer or a packing answer from the mountain safety article.
 
 The local `docs/` directory contains 11 unchanged files from `RAG_project.zip` (SHA-256 `c194a436eb8b4c9d013e7801f1f49e3d30c449781d6e2b072907a7e4ed6b7374`). `sources.csv` transcribes the archive catalog and records file availability and SHA-256 for each present document. Checked dates retain the original Excel serial values. Five catalog entries have no local file.
 

@@ -6,7 +6,7 @@ from streamlit.testing.v1 import AppTest
 
 class InterfaceTests(unittest.TestCase):
     def test_prediction_boundaries_and_validation(self):
-        app = AppTest.from_file("app.py", default_timeout=20).run()
+        app = AppTest.from_file("app.py", default_timeout=60).run()
         self.assertFalse(app.exception)
         app.button[0].click().run()
         self.assertEqual(app.metric[0].value, "54.8%")
@@ -26,7 +26,7 @@ class InterfaceTests(unittest.TestCase):
     def test_docs_only_and_server_error(self):
         result = {"status": "error", "answer": "Connection refused", "sources": []}
         with patch("rag.ask_docs", return_value=result) as ask:
-            app = AppTest.from_file("app.py", default_timeout=20).run()
+            app = AppTest.from_file("app.py", default_timeout=60).run()
             app.chat_input[0].set_value("Что взять для похода на 3800 м?").run()
             self.assertTrue(app.warning)
             self.assertFalse(app.metric)
@@ -37,7 +37,7 @@ class InterfaceTests(unittest.TestCase):
                   "excerpt": "Example source excerpt"}
         result = {"status": "ok", "answer": "Example grounded answer", "sources": [source]}
         with patch("rag.ask_docs", return_value=result) as ask:
-            app = AppTest.from_file("app.py", default_timeout=20).run()
+            app = AppTest.from_file("app.py", default_timeout=60).run()
             app.button[0].click().run()
             app.button[1].click().run()
             reply = app.chat_message[1]

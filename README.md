@@ -18,8 +18,8 @@ py -3.14 -m venv .venv
 
 ## LM Studio и материалы для чата
 
-1. Установите [LM Studio для Windows](https://lmstudio.ai/download). В Discover загрузите [Qwen2.5-1.5B-Instruct Q4_K_M](https://huggingface.co/lmstudio-community/Qwen2.5-1.5B-Instruct-GGUF) и [multilingual-e5-small Q8_0](https://huggingface.co/cstr/multilingual-e5-small-GGUF). В Developer запустите Local Server на порту 1234 с выключенным Serve on Local Network.
-2. Получите идентификаторы через `(Invoke-RestMethod http://127.0.0.1:1234/v1/models).data.id`. Идентификаторы надо скопировать полностью. Задайте их в том же терминале перед запуском приложения:
+1. Установите [LM Studio для Windows](https://lmstudio.ai/download). В Discover загрузите [Qwen2.5-1.5B-Instruct Q4_K_M](https://huggingface.co/lmstudio-community/Qwen2.5-1.5B-Instruct-GGUF) и [multilingual-e5-small Q8_0 от janusz-bit](https://huggingface.co/janusz-bit/multilingual-e5-small-gguf). В Developer загрузите обе модели и запустите Local Server на порту 1234 с выключенным Serve on Local Network.
+2. При загрузке задайте контекст Qwen 8192 и E5 512. Получите идентификаторы через `(Invoke-RestMethod http://127.0.0.1:1234/v1/models).data.id`. Скопируйте идентификаторы загруженных моделей полностью и задайте их в терминале перед запуском приложения:
 
    ```powershell
    $env:LM_STUDIO_CHAT_MODEL = "<ID chat-модели>"
@@ -38,11 +38,12 @@ py -3.14 -m venv .venv
 
 ## Notebook
 
-Скачайте `members.csv` и `peaks.csv` из [выпуска Himalayan Database в TidyTuesday](https://github.com/rfordatascience/tidytuesday/tree/main/data/2020/2020-09-22), если условия источника разрешают использование, и поместите в `data/`. Откройте [06_ml_summit.ipynb](06_ml_summit.ipynb) в Jupyter или загрузите в Colab вместе с CSV, `summit.py` и `models/summit_forest.npz`, сохранив структуру папок. Для локального Jupyter-кернела:
+Скачайте [members.csv](https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-22/members.csv) и [peaks.csv](https://raw.githubusercontent.com/rfordatascience/tidytuesday/master/data/2020/2020-09-22/peaks.csv), если условия источника разрешают использование. Поместите их в `data/` и сверьте хэши с [карточкой данных](DATASET_CARD.md). Откройте [06_ml_summit.ipynb](06_ml_summit.ipynb) в Jupyter или загрузите в Colab вместе с CSV, `summit.py` и `models/summit_forest.npz`, сохранив структуру папок. Для локального Jupyter-кернела:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements_notebook.txt
 .\.venv\Scripts\python.exe -m ipykernel install --user --name tian-shan --display-name "Python (Tian Shan)"
+.\.venv\Scripts\python.exe -c "import nbformat; from nbclient import NotebookClient; n=nbformat.read('06_ml_summit.ipynb',4); NotebookClient(n,kernel_name='tian-shan',timeout=600).execute(); print('Notebook OK')"
 ```
 
 ## Проверка и защита
@@ -58,4 +59,5 @@ py -3.14 -m venv .venv
 
 - [Описание для клиента](CLIENT.md), [инструкция Client Day](CLIENT_DAY.md) и [журнал](break_log.csv).
 - [Сценарий защиты](DEFENSE.md) и [карточка данных](DATASET_CARD.md).
+- [Протокол проверки на Windows](VERIFICATION.md).
 - [Проектные критерии](https://docs.google.com/presentation/d/1eLCNqii4sCtwjf64vnpehFnbAkJB2MW5pSVeBi_4NA8/edit) и [командные материалы](https://drive.google.com/drive/folders/1AvlZ-0ziMJs9QCan8BE9WH24QuGyELSA).
