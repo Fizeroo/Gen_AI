@@ -233,7 +233,7 @@ def _clean_state(state):
         clean["goal"] = "plan"
     if state.get("lang") in {"ru", "en"}:
         clean["lang"] = state["lang"]
-    clean["selected"] = state.get("selected") if state.get("selected") == "short_walk" else None
+    clean["selected"] = state.get("selected") if state.get("selected") in ROUTES else None
     return clean
 
 
@@ -279,7 +279,9 @@ _VALUES = {
     "en": {"half_day": "half a day", "cable_car": "cable car", "next_week": "next week", "cost": "cost",
            "some": "some experience", "parents": "with parents", "children": "with children", "partner": "with a partner",
            "friends": "with friends", "group": "group", "dog": "with a dog", "solo": "solo",
-           ALA_ARCHA: "Ala-Archa"},
+           "novice": "novice", "experienced": "experienced", "weekend": "weekend",
+           **{name: name.capitalize() for name, _ in _MONTHS}, "winter": "winter", "spring": "spring",
+           "summer": "summer", "autumn": "autumn", ALA_ARCHA: "Ala-Archa"},
 }
 
 
@@ -306,65 +308,354 @@ def guide():
         return json.load(file)
 
 
-def build_plan(slots, lang="ru"):
-    known = slots["location"] == ALA_ARCHA
-    winter = season(slots["when"]) == "winter"
-    family = any(item in slots["companions"] for item in ("parents", "children"))
-    where = _value(slots["location"], lang)
-    duration = _value(slots["duration"], lang)
-    when = _value(slots["when"], lang)
-    details = " · ".join(_value(slots[key], lang)
-                         for key in ("experience", "companions", "preferences") if slots[key])
+_MONTHS_GEN = ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа",
+               "сентября", "октября", "ноября", "декабря")
+_WEEKDAYS = {"ru": ("понедельник", "вторник", "среда", "четверг", "пятница", "суббота", "воскресенье"),
+             "en": ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")}
+# Facts below restate data/ala_archa_sources.json["trails"]; keep the two in sync.
+ROUTES = {
+    "broken_heart": {
+        "ru": ("Скала «Разбитое сердце»", "лёгкий", "1,2 км в одну сторону · набор 180–255 м · "
+                                                  "время парк не приводит · гид не нужен"),
+        "en": ("Broken Heart rock", "easy", "1.2 km one way · +180–255 m · no published time · no guide needed"),
+        "hours": None},
+    "tepshi": {
+        "ru": ("Плато Тепши", "лёгкий", "1,8–2 км в одну сторону · набор 260–420 м · "
+                                        "3–4 ч туда и обратно"),
+        "en": ("Tepshi plateau", "easy", "1.8–2 km one way · +260–420 m · 3–4 h round trip"),
+        "hours": (3, 4)},
+    "ak_sai": {
+        "ru": ("Водопад Ак-Сай", "средний", "3,9–5 км в одну сторону · набор 700 м · 4–6 ч туда и обратно"),
+        "en": ("Ak-Sai waterfall", "moderate", "3.9–5 km one way · +700 m · 4–6 h round trip"),
+        "hours": (4, 6)},
+}
+
+
+def resolve_date(when, today=None):
+    """Concrete calendar date for relative days; None for months, seasons or unknown."""
+    today = today or _today()
+    offset = {"today": 0, "tomorrow": 1, "saturday": (5 - today.weekday()) % 7,
+              "sunday": (6 - today.weekday()) % 7, "weekend": (5 - today.weekday()) % 7,
+              }.get(when)
+    return None if offset is None else today + timedelta(days=offset)
+
+
+def _date_label(when, lang, today=None):
+    day = resolve_date(when, today)
+    if day is None:
+        return _value(when, lang)
+    if when == "weekend":
+        sunday = day + timedelta(days=1)
+        if lang == "en":
+            return f"weekend, {day.strftime('%B')} {day.day}–{sunday.day}"
+        return f"выходные, {day.day}–{sunday.day} {_MONTHS_GEN[sunday.month - 1]}"
+    weekday = _WEEKDAYS[lang][day.weekday()]
     if lang == "en":
-        goal = ("Consider the short marked walk from Alplager toward Broken Heart rock."
-                if known else "Ask the local visitor centre for a short marked out-and-back walk.")
-        checks = "Confirm trail access, the latest forecast, turnaround point and transport. Check whether your time includes travel."
-        if not known:
-            checks += " The sources do not establish a specific route for this place."
+        return f"{weekday}, {day.strftime('%B')} {day.day}"
+    return f"{weekday}, {day.day} {_MONTHS_GEN[day.month - 1]}"
+
+
+def hours_of(duration):
+    """Walking window in hours; inf for multi-day trips; None when unknown."""
+    if not duration:
+        return None
+    match = re.fullmatch(r"(\d+)([hd])", duration)
+    if match:
+        n = int(match.group(1))
+        return n if match.group(2) == "h" else 8 if n == 1 else float("inf")
+    return {"half_day": 5, "1d": 8, "2d": float("inf")}.get(duration)
+
+
+def choose_routes(hours, experience, winter):
+    """Primary route and, only when both are documented, one alternative to compare."""
+    if hours is None or hours < 4:
+        return "broken_heart", ("tepshi" if hours is not None and hours >= 3 else None)
+    if hours < 8 or experience in (None, "novice") or winter:
+        return "tepshi", "broken_heart"
+    return "tepshi", "ak_sai"
+
+
+def _months_of(when):
+    if when in _MONTH_NUMBER:
+        return {_MONTH_NUMBER[when]}
+    day = resolve_date(when)
+    if day:
+        return {day.month}
+    return {"winter": {12, 1, 2}, "spring": {3, 4, 5}, "summer": {6, 7, 8},
+            "autumn": {9, 10, 11}}.get(when, set())
+
+
+_CARD_TEXT = {
+    "ru": {
+        "heading": "Карточка похода", "goal": "Цель прогулки", "compare": "Другой вариант",
+        "timeline": "Время", "pack_title": "Взять с собой", "checks": "Проверить перед выездом",
+        "missing": "Пока неизвестно", "sources": "Источники", "unknown_place":
+            "Для «{place}» в проверенных материалах нет описания троп. Выберите короткую маркированную "
+            "прогулку туда и обратно у местного визит-центра или гида.",
+        "travel_out": "Бишкек → КПП парка: 40–50 мин на машине или такси",
+        "walk_split": "Прогулка от Альплагеря: около {walk}, если дорога входит в ваши {total}; "
+                      "без дороги — все {total}",
+        "walk_full": "Прогулка от Альплагеря: в пределах выбранного времени",
+        "turn": "Развернитесь, когда пройдёт половина времени на прогулку, даже если не дошли",
+        "travel_back": "Обратно в Бишкек: 40–50 мин",
+        "pack": ["Вода", "Тёплый слой — выше становится прохладнее", "Шляпа, очки и солнцезащитный крем",
+                 "Обувь, в которой можно идти по тропе"],
+        "ticks": "Средство от клещей (клещевой энцефалит чаще с апреля по сентябрь)",
+        "forecast": "Свежий прогноз на день выхода ({date}): текущей погоды в материалах нет",
+        "office": "Позвоните в офис парка: пн–пт 09:00–17:30, +996 312 883 204 — спросите о состоянии тропы",
+        "office_weekend": " (в выходные офис не работает — звоните в пятницу)",
+        "winter": "Сайт парка не описывает зимние условия троп: отдельно спросите про снег и лёд",
+        "transport": "Бензиновые и дизельные машины в парк не пускают — такси или автобус № 1 "
+                     "(расписание на май 2025 года, проверьте)",
+        "entry": "Вход оплачивается безналично (терминал, QR, карта); по прейскуранту от 11.06.2026 — "
+                 "250 сом взрослым, 180 детям 7–14 лет, до 7 лет бесплатно",
+        "mudflow": "Сирена и «Alarm. MUDFLOW» — риск селя: не оставайтесь в русле реки",
+        "weather_turn": "Если погода портится — спускайтесь. Экстренная помощь — 112",
+        "family": "Темп и остановки — по самому медленному в компании",
+        "need_travel": "Входит ли дорога в {total}?",
+        "need_companions": "С кем идёте",
+        "need_experience": "Ваш опыт в горах",
+        "need_live": "Текущая погода и открытость тропы — только из свежих источников",
+        "no_route": "Подтверждённого маршрута для этого места нет",
+        "alt_fit": "{name} ({level}): {facts}. {fit}",
+        "fit_tight": "В {total} впритык и только если дорога не входит в это время",
+        "fit_ok": "Подойдёт, если хватит сил после основной цели",
+        "fit_short": "Запасной короткий вариант, если устанете или испортится погода",
+        "fit_harder": "Сложнее: набор 700 м",
+        "why_broken_heart": "Самый короткий маркированный маршрут парка — хорошая первая цель.",
+        "why_tepshi": "Лёгкий маршрут, который продолжает тропу к «Разбитому сердцу».",
+        "intro_known": "Собрал карточку: {route}. Её можно скачать или распечатать.",
+        "intro_unknown": "Собрал общую карточку: проверенного маршрута для «{place}» в материалах нет.",
+    },
+    "en": {
+        "heading": "Hike card", "goal": "Walk goal", "compare": "Another option",
+        "timeline": "Timing", "pack_title": "Pack", "checks": "Check before leaving",
+        "missing": "Still unknown", "sources": "Sources", "unknown_place":
+            "The verified materials describe no trails for '{place}'. Ask the local visitor centre or a guide "
+            "for a short marked out-and-back walk.",
+        "travel_out": "Bishkek → park checkpoint: 40–50 min by car or taxi",
+        "walk_split": "Walk from Alplager: about {walk} if travel is inside your {total}; all {total} otherwise",
+        "walk_full": "Walk from Alplager: within your chosen time",
+        "turn": "Turn back at half of your walking time, even if you have not arrived",
+        "travel_back": "Back to Bishkek: 40–50 min",
+        "pack": ["Water", "A warm layer — it gets cooler higher up", "Hat, sunglasses and sun cream",
+                 "Shoes you can walk a trail in"],
+        "ticks": "Tick repellent (tick-borne encephalitis peaks April–September)",
+        "forecast": "A fresh forecast for your day ({date}): the materials hold no live weather",
+        "office": "Call the park office: Mon–Fri 09:00–17:30, +996 312 883 204 — ask about the trail",
+        "office_weekend": " (closed at weekends — call on Friday)",
+        "winter": "The park site does not describe winter trail conditions: ask about snow and ice",
+        "transport": "Petrol and diesel cars are not allowed into the park — take a taxi or bus No. 1 "
+                     "(May 2025 timetable, check it)",
+        "entry": "Entry is cashless (terminal, QR, card); per the 11 June 2026 price list: 250 som adults, "
+                 "180 children 7–14, under 7 free",
+        "mudflow": "A siren and 'Alarm. MUDFLOW' mean mudflow risk: get out of the riverbed",
+        "weather_turn": "If the weather turns, head down. Emergency: 112",
+        "family": "Set the pace and breaks by the slowest person",
+        "need_travel": "Does your {total} include travel?",
+        "need_companions": "Who is coming",
+        "need_experience": "Your mountain experience",
+        "need_live": "Current weather and trail status — only from fresh sources",
+        "no_route": "No verified route for this place",
+        "alt_fit": "{name} ({level}): {facts}. {fit}",
+        "fit_tight": "Tight for {total}, and only if travel is not included",
+        "fit_ok": "Fits if you still have energy after the main goal",
+        "fit_short": "Short fallback if you tire or the weather turns",
+        "fit_harder": "Harder: 700 m of ascent",
+        "why_broken_heart": "The park's shortest marked trail — a good first goal.",
+        "why_tepshi": "An easy trail that continues past Broken Heart rock.",
+        "intro_known": "Your hike card: {route}. You can download or print it.",
+        "intro_unknown": "A general card: the materials hold no verified route for '{place}'.",
+    },
+}
+
+
+def _hours_text(hours, lang):
+    if hours == int(hours):
+        return _value(f"{int(hours)}h", lang)
+    whole = int(hours)
+    if lang == "en":
+        return f"{hours:g} hours"
+    return f"{whole},5 часа" if hours - whole == 0.5 else f"{hours:g} ч"
+
+
+def build_card(slots, lang="ru", today=None):
+    """Structured, printable plan. Every place fact comes from data/ala_archa_sources.json."""
+    lang = lang if lang in _CARD_TEXT else "ru"
+    t = _CARD_TEXT[lang]
+    known = slots["location"] == ALA_ARCHA
+    months = _months_of(slots["when"])
+    winter = bool(months & {12, 1, 2}) or season(slots["when"], today) == "winter"
+    family = any(item in slots["companions"] for item in ("parents", "children"))
+    hours = hours_of(slots["duration"])
+    total = _value(slots["duration"], lang)
+    date_label = _date_label(slots["when"], lang, today)
+    card = {"place": _value(slots["location"], lang), "duration": total, "date": date_label,
+            "season": _value(season(slots["when"], today), lang) if season(slots["when"], today) else None,
+            "people": [v for v in (_value(slots["experience"], lang) if slots["experience"] else None,
+                                   _value(slots["companions"], lang) if slots["companions"] else None) if v],
+            "known_place": known, "lang": lang, "heading": t["heading"], "labels": t}
+    missing = []
+    if known:
+        primary, alternative = choose_routes(hours, slots["experience"], winter)
+        name, level, facts = ROUTES[primary][lang]
+        card["route"] = {"id": primary, "name": name, "level": level, "facts": facts,
+                         "why": t[f"why_{primary}"]}
+        if alternative:
+            alt_name, alt_level, alt_facts = ROUTES[alternative][lang]
+            fit = ("fit_tight" if alternative == "tepshi" and hours is not None and hours < 4 else
+                   "fit_short" if alternative == "broken_heart" else
+                   "fit_harder" if alternative == "ak_sai" else "fit_ok")
+            card["alternative"] = {"id": alternative, "name": alt_name, "level": alt_level,
+                                   "facts": alt_facts, "fit": t[fit].format(total=total)}
+        timeline = [t["travel_out"]]
+        if hours is not None and hours != float("inf") and hours > 1.5:
+            walk = max(hours - 1.5, 0.5)
+            timeline.append(t["walk_split"].format(walk=_hours_text(walk, lang), total=total))
+            missing.append(t["need_travel"].format(total=total))
+        else:
+            timeline.append(t["walk_full"])
+        timeline += [t["turn"], t["travel_back"]]
+        card["timeline"] = timeline
+        pack = list(t["pack"])
+        if months & set(range(4, 10)) or (not months and not winter):
+            pack.append(t["ticks"])
+        card["pack"] = pack
+        weekend = slots["when"] in {"saturday", "sunday", "weekend"}
+        checks = [t["forecast"].format(date=date_label),
+                  t["office"] + (t["office_weekend"] if weekend else "")]
         if winter:
-            checks += " Ask specifically about snow and ice."
+            checks.append(t["winter"])
+        checks += [t["transport"], t["entry"]]
         if family:
-            checks += " Plan the pace and breaks around the whole group."
-        heading, pack_heading, check_heading = "Hike plan", "Pack", "Check before leaving"
-        pack = "Water, a warm layer, sun protection and shoes suitable for trail walking."
+            checks.append(t["family"])
+        checks += [t["mudflow"], t["weather_turn"]]
+        card["checks"] = checks
+        sources = [guide()[key] for key in ("trails", "visit", "transport", "entry", "safety")]
     else:
-        goal = ("Рассмотрите короткую прогулку от Альплагеря к скале «Разбитое сердце». "
-                "Если времени или сил мало, развернитесь раньше."
-                if known else "Уточните у местного визит-центра короткую маркированную прогулку туда и обратно.")
-        checks = ("Подтвердите доступ к тропе и обратный транспорт. Посмотрите свежий прогноз. "
-                  "Уточните, входит ли дорога в отведённое время.")
-        if not known:
-            checks += " В источниках нет подтверждённого маршрута для этого места."
-        if winter:
-            checks += " Отдельно спросите про снег и лёд."
+        card["route"] = {"id": None, "name": t["no_route"], "level": "", "facts": "",
+                         "why": t["unknown_place"].format(place=card["place"])}
+        card["timeline"] = [t["turn"]]
+        card["pack"] = list(t["pack"])
+        card["checks"] = [t["forecast"].format(date=date_label), t["weather_turn"].split(".")[0] + "."]
         if family:
-            checks += " Согласуйте темп и остановки со всей компанией."
-        heading, pack_heading, check_heading = "Карточка похода", "Взять с собой", "Проверить перед выездом"
-        pack = "Вода, тёплый слой, защита от солнца и обувь для ходьбы по тропе."
-    sources = [guide()["trails"], guide()["visit"]] if known else []
-    title = f"### {heading} · {where}"
-    card = f"{title}\n\n**{duration} · {when}**\n\n"
-    if details:
-        card += details + "\n\n"
-    card += goal + "\n\n"
-    card += f"**{pack_heading}**\n\n{pack}\n\n**{check_heading}**\n\n{checks}"
-    if sources:
-        card += "\n\n" + " · ".join(f"[{item['title']}]({item['url']})" for item in sources)
+            card["checks"].append(t["family"])
+        sources = []
+    if not slots["companions"]:
+        missing.append(t["need_companions"])
+    if not slots["experience"]:
+        missing.append(t["need_experience"])
+    missing.append(t["need_live"])
+    card["missing"] = missing
+    # one entry per distinct page, so the card does not repeat the same link
+    seen = {}
+    for item in sources:
+        seen.setdefault(item["url"], {"title": item["title"], "url": item["url"]})
+    card["sources"] = list(seen.values())
     return card, sources
+
+
+_TITLE = {"pack": "pack_title"}
+
+
+def card_markdown(card):
+    t = card["labels"]
+    lines = [f"### {card['heading']} · {card['place']}", "",
+             f"**{card['duration']} · {card['date']}**" + (f" · {card['season']}" if card.get("season") else "")]
+    if card["people"]:
+        lines += ["", " · ".join(card["people"])]
+    route = card["route"]
+    lines += ["", f"**{t['goal']}: {route['name']}**" + (f" — {route['level']}" if route["level"] else "")]
+    if route["facts"]:
+        lines.append(route["facts"])
+    lines.append(route["why"])
+    if card.get("alternative"):
+        alt = card["alternative"]
+        lines += ["", f"**{t['compare']}:** " + t["alt_fit"].format(
+            name=alt["name"], level=alt["level"], facts=alt["facts"], fit=alt["fit"])]
+    for key in ("timeline", "pack", "checks", "missing"):
+        lines += ["", f"**{t[_TITLE.get(key, key)]}**", ""] + [f"- {item}" for item in card[key]]
+    if card["sources"]:
+        lines += ["", f"**{t['sources']}**", ""] + [f"- [{s['title']}]({s['url']})" for s in card["sources"]]
+    return "\n".join(lines)
+
+
+def card_html(card):
+    """Self-contained printable page (download, then print or save as PDF)."""
+    from html import escape
+
+    t = card["labels"]
+    route = card["route"]
+    section = lambda key: (f"<h3>{escape(t[_TITLE.get(key, key)])}</h3><ul>"
+                           + "".join(f"<li>{escape(item)}</li>" for item in card[key]) + "</ul>")
+    alt = card.get("alternative")
+    alt_html = (f"<div class='alt'><b>{escape(t['compare'])}:</b> {escape(alt['name'])} "
+                f"({escape(alt['level'])}) — {escape(alt['facts'])}. {escape(alt['fit'])}</div>" if alt else "")
+    sources = "".join(f"<li><a href='{escape(s['url'])}'>{escape(s['title'])}</a> — {escape(s['url'])}</li>"
+                      for s in card["sources"])
+    return f"""<!DOCTYPE html><html lang="{card['lang']}"><head><meta charset="utf-8">
+<title>{escape(card['heading'])} · {escape(card['place'])}</title>
+<style>body{{font-family:system-ui,sans-serif;max-width:720px;margin:2em auto;color:#1d2b24;line-height:1.45}}
+.hero{{background:#1f5c45;color:#fff;border-radius:12px;padding:16px 20px}}.hero h1{{margin:0 0 4px;font-size:1.5em}}
+.goal{{border:2px solid #1f5c45;border-radius:12px;padding:12px 16px;margin:16px 0}}
+.alt{{background:#eef4f0;border-radius:8px;padding:10px 14px}}h3{{margin:18px 0 6px;color:#1f5c45}}
+li{{margin:3px 0}}@media print{{.hero{{-webkit-print-color-adjust:exact;print-color-adjust:exact}}}}</style>
+</head><body><div class="hero"><h1>{escape(card['heading'])} · {escape(card['place'])}</h1>
+<div>{escape(card['duration'])} · {escape(card['date'])}{(' · ' + escape(card['season'])) if card.get('season') else ''}</div>
+<div>{escape(' · '.join(card['people']))}</div></div>
+<div class="goal"><b>{escape(t['goal'])}: {escape(route['name'])}</b> {escape(route['level'])}<br>
+{escape(route['facts'])}<br>{escape(route['why'])}</div>{alt_html}
+{section('timeline')}{section('pack')}{section('checks')}{section('missing')}
+{f"<h3>{escape(t['sources'])}</h3><ul>{sources}</ul>" if sources else ''}
+</body></html>"""
+
+
+def build_plan(slots, lang="ru"):
+    """Markdown card and its sources (kept for callers of the previous contract)."""
+    card, sources = build_card(slots, lang)
+    return card_markdown(card), sources
 
 
 # ---------------------------------------------------------------- direct questions
 _PAY_METHOD = re.compile(r"как\s+(?:там\s+)?(?:оплат|оплач|плат)|принима\w*\s+налич|"
                          r"можно ли\s+(?:оплат|карт)|налич\w*.*(?:плат|вход)|how\s+.*\bpay\b|cash or card", re.I)
-_ENTRY_PRICE = re.compile(r"сколько стоит вход|how much.*(?:entry|entrance)", re.I)
+_ENTRY_PRICE = re.compile(r"сколько стоит|стоимост|цен[аыу]|тариф|сом\b|how much|price|\bfee", re.I)
 _LIVE = re.compile(r"прогноз|погод\w*.*(?:сегодня|завтра|на следующ)|"
                    r"(?:троп\w*|маршрут\w*).*(?:открыт|закрыт|сегодня)|"
+                   r"(?:дожд|снег|ветр|гроз|холодно|жарко).*(?:сегодня|завтра)|"
+                   r"(?:сегодня|завтра).*(?:дожд|снег|ветр|гроз|холодно|жарко)|"
+                   r"(?:rain|snow|wind|storm).*(?:today|tomorrow)|(?:today|tomorrow).*(?:rain|snow|wind|storm)|"
                    r"weather.*(?:today|tomorrow|next)|forecast|trail.*(?:open|closed)", re.I)
 _VAGUE = re.compile(r"^(?:ну как там|что мне делать|помоги|any advice|help me)[?! .]*$", re.I)
-_NARROW = re.compile(r"что взять|как оплат|как добрат|как доех|сколько стоит|кафе\s+барбы|есть ли.*кафе|"
+_NARROW = re.compile(r"правил|разрешен|\brules?\b|что взять|как оплат|как добрат|как доех|сколько стоит|кафе\s+барбы|есть ли.*кафе|"
                      r"what (?:should i|to) (?:bring|pack)|how (?:do i|to) (?:pay|get)", re.I)
 _BROAD = re.compile(r"спланир|состав\w*.*план|перв\w*.*поход|как.*впервые|"
                     r"plan\b|itinerary|first.*hike", re.I)
+
+
+# Narrow park questions are answered from the curated, attributed park pages first.
+_PARK_TOPICS = [
+    ("entry", "permits", r"оплат|оплач|плат[иья]|налич|карт[ауой]|\bqr\b|вход\w*.*(?:стоит|цен|сом)|"
+                         r"сколько стоит|билет|тариф|\bpay\b|\bfee|ticket|entry|entrance|cash"),
+    ("transport", "gear", r"добрат|доех|доезж|автобус|такси|машин|парков|электромоб|бишкек|"
+                          r"get there|getting there|\bbus\b|taxi|\bcar\b|parking"),
+    ("visit", "gear", r"что взять|взять с собой|что над[её]ть|одежд|обув|what (?:should i |to )?(?:bring|pack|wear)"),
+    ("trails", "gear", r"маршрут|троп|разбит\w* сердц|тепши|ак-?сай|рацек|сколько идти|сколько времени|"
+                       r"сложн|\bгид|trail|route|broken heart|tepshi|waterfall|guide|how long"),
+    ("safety", "weather", r"\bсел[ьяи]\b|сирен|тревог|\balarm|siren|клещ|опасн|безопас|112|офис|позвон|телефон|mudflow|tick|emergency|"
+                          r"office|phone|safe"),
+]
+
+
+def _park_passages(text, location):
+    about_park = location == ALA_ARCHA or re.search(_LOCATIONS[0][1], text, re.I) or (
+        location is None and _PAY_METHOD.search(text))
+    if not about_park:
+        return [], None
+    keys = [(key, topic) for key, topic, pattern in _PARK_TOPICS if re.search(pattern, text, re.I)]
+    if not keys and re.search(_LOCATIONS[0][1], text, re.I):
+        keys = [(key, topic) for key, topic, _ in _PARK_TOPICS]
+    return [guide()[key] for key, _ in keys], (keys[0][1] if keys else None)
 
 
 def _ask(text, state, ask_docs):
@@ -373,30 +664,37 @@ def _ask(text, state, ask_docs):
     timings = {"classification": perf_counter() - started}
     question = text.strip()
     location = state["slots"]["location"]
-    scoped = _PAY_METHOD.search(question) and location in (None, ALA_ARCHA)
+    passages, park_topic = _park_passages(question, location)
+    scoped = bool(passages)
     if scoped:
-        context = ("Ala-Archa park entry; answer from the published visitor guidance"
-                   if state["lang"] == "en" else "вход в парк Ала-Арча; по опубликованной памятке")
+        context = ("Ala-Archa park; answer from the park's published visitor pages"
+                   if state["lang"] == "en" else "парк Ала-Арча; по опубликованным страницам парка")
         question = f"{question} ({context})"
     elif location and location.casefold() not in question.casefold():
         question += f" ({location})"
-    price_snapshot = _ENTRY_PRICE.search(text) and (location == ALA_ARCHA or ALA_ARCHA in question)
-    if price_snapshot:
-        question += (" (published price snapshot)" if state["lang"] == "en"
-                     else " (по сохранённой памятке)")
+    price_snapshot = guide()["entry"] in passages and _ENTRY_PRICE.search(text)
     trace = []
-    kwargs = {"trace": trace, "timings": timings}
-    if scoped:
-        kwargs["passages"] = [guide()["entry"]]
-    topic = "permits" if scoped else routing["topic"]
-    result = ask_docs(question, topic, **kwargs)
+    topic = park_topic if scoped else routing["topic"]
+    result = ask_docs(question, topic, trace=trace, timings=timings,
+                      **({"passages": passages} if scoped else {}))
+    if scoped and result.get("status") != "ok":
+        # The curated pages did not settle it: fall back to the full document search.
+        trace.clear()
+        topic = routing["topic"]
+        result = ask_docs(text.strip() + (f" ({location})" if location and location.casefold()
+                                           not in text.casefold() else ""),
+                          topic, trace=trace, timings=timings)
     answer = result.get("answer", "")
-    if scoped and not location and answer and result.get("status") == "ok":
+    if scoped and not location and not re.search(_LOCATIONS[0][1], text, re.I)             and answer and result.get("status") == "ok":
         prefix = "For Ala-Archa, " if state["lang"] == "en" else "Если речь об Ала-Арче, "
         answer = prefix + answer[0].lower() + answer[1:]
+    # Any quoted tariff is a dated snapshot, whether or not the user asked for the price.
+    price_snapshot = price_snapshot or (guide()["entry"] in passages and answer
+                                        and re.search(r"\d+\s*(?:сом|som)", answer, re.I))
     if price_snapshot and answer and result.get("status") == "ok":
-        answer += (" Verify the current price with the park." if state["lang"] == "en"
-                   else " Перед поездкой проверьте действующую цену у парка.")
+        answer += (" This is the 11 June 2026 price list; check the current price with the park."
+                   if state["lang"] == "en" else
+                   " Это прейскурант от 11 июня 2026 года — действующую цену уточните у парка.")
     return {**result, "answer": answer, "plan": "", **routing, "topic": topic,
             "classified_topic": routing["topic"],
             "timings": {key: round(value, 3) for key, value in timings.items()},
@@ -449,6 +747,9 @@ def respond(text, state=None, *, ask_docs=None):
             return _reply(state, prefix + msg["intro"] + " " + _ASK[lang]["location"], "clarify")
 
     found = extract(text)
+    if _LIVE.search(text):
+        # A live-conditions question fills gaps but does not rewrite the plan being built.
+        found = {k: v for k, v in found.items() if not state['slots'].get(k.replace('_removed', ''))}
     pending = state["pending"]
     if pending and pending not in found and len(text.split()) <= 4 and "?" not in text:
         reply = text.strip(" .!,")
@@ -462,18 +763,13 @@ def respond(text, state=None, *, ask_docs=None):
     is_question = bool(_QUESTION.search(text))
     plan_intent = bool(_PLAN.search(text) and (not is_question or _BROAD.search(text))
                        and not _NARROW.search(text))
-    if _LIVE.search(text):
-        return _reply(state, ("I cannot verify current weather or trail access. Check the forecast for "
-                              "your date and ask the park about that specific trail."
-                              if state["lang"] == "en" else
-                              "Текущую погоду и доступ к тропе по этим материалам подтвердить нельзя. "
-                              "Проверьте свежий прогноз и уточните состояние конкретной тропы у парка."),
-                      "no_answer")
+    live = bool(_LIVE.search(text))
     if _VAGUE.fullmatch(text):
         return _reply(state, _ASK[state["lang"]]["location"], "clarify")
     old_location = state["slots"]["location"]
     if found.get("location") and old_location and found["location"] != old_location:
-        alternative = re.search(r"может лучше|всё-таки|все-таки|instead|what about", text, re.I)
+        alternative = re.search(r"может лучше|всё-таки|все-таки|а если|а может|или лучше|"
+                                r"instead|what about|how about|what if", text, re.I)
         state["slots"]["preferences"] = []
         if not alternative:
             for key in ("duration", "when", "companions"):
@@ -500,6 +796,9 @@ def respond(text, state=None, *, ask_docs=None):
                 changes.append(f"{_LABELS[state['lang']][slot]} → {_value(value, state['lang'])}")
             state["slots"][slot] = value
 
+    if live:
+        # Remember the place and date from the question, but never invent live conditions.
+        return _live_reply(state)
     # A question is answered directly unless it corrects the plan being built ("А если в августе?").
     if _PAY_METHOD.search(text) or (is_question and (_NARROW.search(text) or
             (not plan_intent and not (updated and in_planning)))):
@@ -520,29 +819,76 @@ def respond(text, state=None, *, ask_docs=None):
     if missing:
         state["pending"] = missing[0]
         lang = state["lang"]
-        questions = " ".join(_ASK[lang][slot] for slot in missing[:2])
-        lead = msg["need"] if len(missing) > 1 else ""
+        if set(missing[:2]) == {"duration", "when"}:
+            questions, lead = _ASK_TIME_AND_DAY[lang], ""
+        else:
+            questions = " ".join(_ASK[lang][slot] for slot in missing[:2])
+            lead = msg["need"] if len(missing) > 1 else ""
         sources = []
         if slots["location"] == ALA_ARCHA and (first_turn or "location" in updated):
-            intro = ("For a first visit, consider a short walk starting at Alplager. " if lang == "en"
-                     else "Для первого визита в Ала-Арчу рассмотрите короткую прогулку от Альплагеря. ")
-            sources = [guide()["trails"]]
+            intro = _ORIENTATION[lang] + " "
+            if slots["experience"] == "novice":
+                intro = _NOVICE_NOTE[lang] + " " + intro
+            sources = [guide()["trails"], guide()["transport"]]
         else:
             intro = msg["intro"] + " " if first_turn else ""
         return _reply(state, (prefix + intro + (lead + " " if lead else "") + questions).strip(),
                       "clarify", sources=sources)
     state["pending"] = None
     try:
-        plan, sources = build_plan(slots, state["lang"])
-        state["selected"] = "short_walk" if slots["location"] == ALA_ARCHA else None
+        card, sources = build_card(slots, state["lang"])
+        state["selected"] = card["route"]["id"]
     except FileNotFoundError:
-        return _reply(state, "Корпус не установлен. Распакуйте RAG_project.zip по инструкции в README.",
-                      "error", confidence=None)
+        return _reply(state, "Файл data/ala_archa_sources.json не найден.", "error", confidence=None)
     except (OSError, ValueError, KeyError):
         return _reply(state, "Не удалось проверить источники для плана.", "error", confidence=None)
-    intro = "Here is a plan to check before you go." if state["lang"] == "en" else "Собрал карточку похода."
-    return _reply(state, prefix + intro, "plan",
-                  sources=sources, plan=plan, confidence=None)
+    t = card["labels"]
+    intro = (t["intro_known"].format(route=card["route"]["name"]) if card["known_place"]
+             else t["intro_unknown"].format(place=card["place"]))
+    reply = _reply(state, prefix + intro, "plan", sources=sources, plan=card_markdown(card),
+                   confidence=None)
+    reply["card"] = card
+    return reply
 
 
-__all__ = ["respond", "new_state", "extract", "build_plan", "guide", "season"]
+_ORIENTATION = {
+    "ru": ("Ала-Арча — природный парк примерно в 40 км от Бишкека, 40–50 минут на машине; "
+           "бензиновые машины в парк не пускают, доезжают на такси или автобусе. "
+           "Все дневные тропы начинаются от Альплагеря (около 2160 м). Для первого раза подходит "
+           "самая короткая маркированная — к скале «Разбитое сердце», 1,2 км в одну сторону, гид не нужен."),
+    "en": ("Ala-Archa is a park about 40 km from Bishkek, 40–50 minutes by car; petrol cars are not "
+           "allowed in, so people come by taxi or bus. All day trails start at Alplager (about 2,160 m). "
+           "For a first visit, the shortest marked trail goes to Broken Heart rock, 1.2 km one way, "
+           "no guide needed."),
+}
+_NOVICE_NOTE = {"ru": "Хорошо, что сказали про опыт — начнём с простого.",
+                "en": "Thanks for mentioning your experience — let's keep it simple."}
+_ASK_TIME_AND_DAY = {
+    "ru": "Чтобы собрать карточку, скажите: сколько у вас времени (пара часов, полдня, весь день) "
+          "и на какой день или месяц планируете?",
+    "en": "To build your card, tell me: how much time do you have (a couple of hours, half a day, "
+          "a full day) and which day or month?",
+}
+
+
+def _live_reply(state):
+    lang = state["lang"]
+    park = state["slots"]["location"] in (None, ALA_ARCHA)
+    if lang == "en":
+        answer = ("I have no live data, so I cannot confirm the weather for your day or whether a trail is open. "
+                  "Check a fresh forecast for your date"
+                  + (" and call the park office (Mon–Fri 09:00–17:30, +996 312 883 204)." if park
+                     else " and ask the local park or visitor centre about that trail.")
+                  + " On the trail: if the weather turns, head down.")
+    else:
+        answer = ("Живых данных у меня нет, поэтому погоду на ваш день и открытость тропы подтвердить нельзя. "
+                  "Посмотрите свежий прогноз на день выхода"
+                  + (" и позвоните в офис парка (пн–пт 09:00–17:30, +996 312 883 204)." if park
+                     else " и уточните состояние тропы у местного парка или визит-центра.")
+                  + " На тропе: если погода портится — спускайтесь.")
+    sources = [guide()["safety"], guide()["trails"]] if park else []
+    return _reply(state, answer, "no_answer", sources=sources)
+
+
+__all__ = ["respond", "new_state", "extract", "build_plan", "build_card", "card_markdown", "card_html",
+           "guide", "season"]

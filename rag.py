@@ -114,12 +114,49 @@ def _embed(base, texts, prefix, model):
 def _index(base, model, prefix, chunks):
     from sklearn.feature_extraction.text import TfidfVectorizer
 
+    import numpy as np
+
     if not chunks:
         raise ValueError("Document corpus is empty")
-    embeddings = _embed(base, [chunk[3] for chunk in chunks], prefix, model)
+    # Corpus embeddings are cached on disk, keyed by endpoint, model, prefix and exact chunk text,
+    # so a restarted app does not re-embed the whole corpus (the slowest cold-start step).
+    key = sha256(json.dumps([base, model, prefix, [chunk[3] for chunk in chunks]],
+                            ensure_ascii=False).encode()).hexdigest()[:32]
+    cache = ROOT / ".rag-cache" / f"{key}.npy"
+    embeddings = None
+    if cache.is_file():
+        try:
+            embeddings = np.load(cache, allow_pickle=False)
+            if embeddings.shape[0] != len(chunks) or not np.isfinite(embeddings).all():
+                embeddings = None
+        except (OSError, ValueError):
+            embeddings = None
+    if embeddings is None:
+        embeddings = _embed(base, [chunk[3] for chunk in chunks], prefix, model)
+        try:
+            cache.parent.mkdir(exist_ok=True)
+            np.save(cache, embeddings, allow_pickle=False)
+        except OSError:
+            logging.getLogger(__name__).debug("Embedding cache not written", exc_info=True)
     vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2)
     searchable = [f"{title} {text}" for _, title, _, text in chunks]
     return embeddings, vectorizer, vectorizer.fit_transform(searchable)
+
+
+def warm_up():
+    """Build (or load) the corpus index ahead of the first question. Safe to call repeatedly."""
+    model = os.getenv("LM_STUDIO_EMBED_MODEL", "multilingual-e5-small")
+    base = os.getenv("LM_STUDIO_BASE_URL", "http://127.0.0.1:1234/v1").rstrip("/")
+    name = model.casefold()
+    family = os.getenv("LM_STUDIO_EMBED_FAMILY",
+                       "bge-m3" if "bge-m3" in name else "nomic" if "nomic" in name else "e5")
+    try:
+        with INDEX_LOCK:
+            _index(base, model, EMBED_PREFIXES[family][0], tuple(_chunks()))
+        return True
+    except (OSError, ImportError, ValueError, KeyError):
+        logging.getLogger(__name__).debug("Index warm-up failed", exc_info=True)
+        return False
 
 
 def _result(status, answer, sources=()):
