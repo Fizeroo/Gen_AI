@@ -1,6 +1,7 @@
 """Run the gold questions and write a reviewable JSON evaluation."""
 import argparse
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 import csv
 import json
 from pathlib import Path
@@ -13,26 +14,38 @@ from rag import ROOT, ask_docs
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ROOT / "evaluation.json")
+    parser.add_argument("--cases", type=Path, default=ROOT / "gold.csv")
+    parser.add_argument("--trace", action="store_true", help="Store exact model context locally.")
+    parser.add_argument("--jobs", type=int, choices=(1, 2), default=1)
     args = parser.parse_args()
-    with (ROOT / "gold.csv").open(encoding="utf-8", newline="") as stream:
-        gold = list(csv.DictReader(stream))
+    with args.cases.open(encoding="utf-8-sig", newline="") as stream:
+        gold = json.load(stream) if args.cases.suffix == ".json" else list(csv.DictReader(stream))
 
-    results = []
-    for case in gold:
+    def evaluate(case):
         routing = classify(case["question"])
         started = perf_counter()
-        actual = ask_docs(case["question"], routing["topic"])
+        context = [] if args.trace else None
+        actual = ask_docs(case["question"], routing["topic"], trace=context)
         elapsed = round(perf_counter() - started, 3)
         status_match = actual["status"] == case["expected_status"]
-        source_match = (any(source["url"] in case["expected_url"].split()
+        expected_urls = case.get("expected_url", "").split()
+        source_match = (any(source["url"] in expected_urls
                             for source in actual["sources"])
-                        if case["expected_url"] else None)
-        results.append({
+                        if expected_urls else None)
+        row = {
             **case, "routing": routing, "seconds": elapsed,
             "actual": actual, "status_match": status_match,
             "source_match": source_match, "answer_correct": None, "review_reason": None,
-        })
-        print(f"{len(results)}/{len(gold)} {actual['status']} {elapsed:.1f}s", flush=True)
+        }
+        if context is not None:
+            row["context"] = context
+        return row
+
+    results = []
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        for row in pool.map(evaluate, gold):
+            results.append(row)
+            print(f"{len(results)}/{len(gold)} {row['actual']['status']} {row['seconds']:.1f}s", flush=True)
 
     summary = {
         "cases": len(results),

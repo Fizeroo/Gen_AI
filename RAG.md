@@ -1,6 +1,6 @@
 # Gen_AI RAG
 
-`rag.ask_docs(question, topic=None)` returns a dict with `status`, `answer`, and `sources`. Status is `ok`, `no_answer`, or `error`. Each source has `title`, `url`, and `excerpt`. Search combines LM Studio embedding similarity with a small character TF-IDF bonus for shared terms and a small bonus for the predicted topic. Every topic remains eligible.
+`rag.ask_docs(question, topic=None)` returns `status`, `answer`, and `sources`. Search interleaves the E5 and character TF-IDF ranking with bilingual BM25 and E5 ranking. The second ranking can use an English trail vocabulary expansion. The topic is a soft preference. Qwen cites numbered passages and the application selects the source text and URL from the corpus. The numeric check rejects quantities absent from the cited passages. Semantic support is reviewed separately.
 
 ## Local setup
 
@@ -10,14 +10,14 @@ Use a Python environment with NumPy installed. From this worktree, extract the d
 tar -xf "C:/path/to/RAG_project.zip" --strip-components 1 RAG_project/docs
 ```
 
-In LM Studio, load Qwen2.5-1.5B-Instruct GGUF with an 8192-token context and janusz-bit multilingual-e5-small Q8_0 with a 512-token context, then start the loopback HTTP server. Use the exact served IDs from `/v1/models`, or assign aliases with [`lms load --identifier`](https://lmstudio.ai/docs/cli/local-models/load). The cstr E5 conversion failed to load on this Windows machine.
+Use the Qwen3 4B and multilingual E5 configuration in [README.md](README.md), then start the loopback HTTP server. Use the exact served IDs from `/v1/models`, or assign aliases with [`lms load --identifier`](https://lmstudio.ai/docs/cli/local-models/load). The cstr E5 conversion failed to load on this Windows machine.
 
 ```powershell
 (Invoke-RestMethod http://127.0.0.1:1234/v1/models).data | Select-Object id
-$env:LM_STUDIO_CHAT_MODEL = "qwen2.5-1.5b-instruct"
+$env:LM_STUDIO_CHAT_MODEL = "qwen3-4b-instruct-2507"
 $env:LM_STUDIO_EMBED_MODEL = "multilingual-e5-small"
 $env:LM_STUDIO_EMBED_FAMILY = "e5"
-python evaluate_rag.py --output evaluation.json
+.\.venv\Scripts\python.exe evaluate_rag.py --trace --output evaluation.json
 ```
 
 The example uses the default aliases. Replace them with the IDs your server reports unless you assign those aliases. For BGE-M3 set the embedding ID and `LM_STUDIO_EMBED_FAMILY=bge-m3`. For the original Nomic embedding model use `nomic`. E5 uses passage and query prefixes, BGE-M3 uses raw text, and Nomic uses its own retrieval prefixes. To override the loopback address use `LM_STUDIO_BASE_URL`. The initial cosine cutoff is 0.55 from the starter implementation and can be calibrated per embedding model with `LM_STUDIO_MIN_SCORE`.
