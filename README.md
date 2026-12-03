@@ -19,7 +19,7 @@ py -3.14 -m venv .venv
 ## LM Studio и материалы для чата
 
 1. Установите [LM Studio для Windows](https://lmstudio.ai/download). В Discover загрузите [Qwen3-4B-Instruct-2507 Q4_K_M](https://huggingface.co/DhruvalLabs/Qwen3-4B-Instruct-2507-GGUF) и [multilingual-e5-small Q8_0 от janusz-bit](https://huggingface.co/janusz-bit/multilingual-e5-small-gguf). В Developer загрузите обе модели и запустите Local Server на порту 1234 с выключенным Serve on Local Network.
-2. Задайте контекст Qwen 8192, параллельность 2 и контекст E5 512. Получите идентификаторы через `(Invoke-RestMethod http://127.0.0.1:1234/v1/models).data.id`. Подставьте ID из ответа сервера. В проверенной конфигурации использовались:
+2. Задайте контекст Qwen 8192, параллельность 1 и контекст E5 512. Получите идентификаторы через `(Invoke-RestMethod http://127.0.0.1:1234/v1/models).data.id`. Подставьте ID из ответа сервера. В проверенной конфигурации использовались:
 
    ```powershell
    $env:LM_STUDIO_CHAT_MODEL = "qwen3-4b-instruct-2507"

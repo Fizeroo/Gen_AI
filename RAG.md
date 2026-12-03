@@ -1,6 +1,6 @@
 # Gen_AI RAG
 
-`rag.ask_docs(question, topic=None)` returns `status`, `answer`, and `sources`. Search interleaves the E5 and character TF-IDF ranking with bilingual BM25 and E5 ranking. The second ranking can use an English trail vocabulary expansion. The topic is a soft preference. Qwen cites numbered passages and the application selects the source text and URL from the corpus. The numeric check rejects quantities absent from the cited passages. Semantic support is reviewed separately.
+`rag.ask_docs(question, topic=None)` returns `status`, `answer`, and `sources`. LM Studio first formulates brief bilingual search queries. Search interleaves their E5 rankings with original-query character TF-IDF and bilingual BM25, using the topic as a soft preference. Generation sees at most eight passages of 72 words. Qwen cites passage IDs and the application supplies the original source text and URL. The numeric check rejects quantities absent from both the question and the cited passages. Semantic support is reviewed separately.
 
 ## Local setup
 

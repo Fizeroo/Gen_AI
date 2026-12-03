@@ -13,7 +13,7 @@ class CitationTests(unittest.TestCase):
 
     def generate(self, answer, citations):
         response = {"choices": [{"message": {"content": json.dumps({
-            "status": "answer" if answer else "insufficient", "answer": answer, "citations": citations,
+            "answer": answer, "citations": citations,
         })}}]}
         with patch("rag._post", return_value=response):
             return _generate("http://127.0.0.1:1234/v1", "test", "Question?", self.chunks, [1, 0])
@@ -36,3 +36,6 @@ class CitationTests(unittest.TestCase):
 
     def test_unbacked_numeric_claim_is_not_displayed(self):
         self.assertEqual(self.generate("It costs 250", [1])["status"], "no_answer")
+
+    def test_trailing_model_citation_marker_is_stripped(self):
+        self.assertEqual(self.generate("Supported fact. ID: [1].", [1])["answer"], "Supported fact.")
