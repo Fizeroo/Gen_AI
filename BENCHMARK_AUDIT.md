@@ -26,7 +26,7 @@ Independent review of the 20 historical answers. Inputs: `gold.csv`, the local c
 | 10 | ok (online, 10 working days, group/route data) | ok without the deadline | Partial → wrong | Generation | The cited excerpt itself contains "за 10 рабочих дней", but the answer left it out. |
 | 11 | ok (112) | no_answer | False refusal | Retrieval | The two "112" chunks were not in the top-4 for this query. Both appear in the contexts of Q8 and Q10, so this is a ranking miss, not a corpus gap. |
 | 12 | no_answer | ok (article title) | Wrong (false answer) | Generation | The answer is just a headline. The validator accepted an excerpt that has nothing to do with the months asked about. Routing returned `null`. |
-| 13 | ok (map+GPS; warm clothes, water, food, torch, charger) | ok "medicines" | Partial → wrong | Retrieval | Wikivoyage *Kyrgyzstan* (map/GPS) was never retrieved. It appears in **none** of the 20 contexts. The 24.kg list chunk was present, and the LLM still returned one item. |
+| 13 | ok (map+GPS; or a supported packing list) | ok "medicines" | Partial → wrong | Generation | Wikivoyage *Kyrgyzstan* was never retrieved, but 24.kg was an accepted alternative and its packing-list evidence was present at rank 4. The historical answer only mentioned medicines. |
 | 14 | no_answer | ok "Маршрут Ала-Куль" | Wrong (false answer) | Generation | Ala-Kul is near Karakol, not Bishkek. The cited excerpt is Ala-Archa transport info and does not support the claim. |
 | 15 | no_answer | no_answer | Correct | — | — |
 | 16 | ok (250 / 180 / free) | no_answer | False refusal | Generation | The price chunk ("Взрослые: 250 сомов • Дети от 7 до 14 лет: 180 сомов…") **was retrieved at rank 2**. Routing chose `gear` instead of `permits`, but that only changes a 0.025 bonus. |
@@ -37,12 +37,14 @@ Independent review of the 20 historical answers. Inputs: `gold.csv`, the local c
 
 ### First-cause tally (14 failures)
 
-- **Generation: 9** (1, 4, 7, 9, 10, 12, 14, 16, 18). These split into:
+- **Generation: 10** (1, 4, 7, 9, 10, 12, 13, 14, 16, 18). These split into:
   - 4 unsupported answers that the validator let through (1, 12, 14, 18),
   - 3 false refusals where the evidence was already in the context (4, 9, 16),
-  - 2 answers that used the wrong or incomplete part of good context (7, 10).
-- **Retrieval: 5** (3, 6, 8, 11, 13). The pattern: Russian queries against English health docs lose to Russian 24.kg chunks, and the Wikivoyage *Kyrgyzstan* document never ranks.
+  - 3 answers that used the wrong or incomplete part of good context (7, 10, 13).
+- **Retrieval: 4** (3, 6, 8, 11). Russian queries against English health docs lose to Russian 24.kg chunks.
 - Routing: 0 primary causes. The topic bonus is too small to matter.
+
+The coordinator resolved the difference between the two reviews on item 13 by checking both 24.kg passages in the replay. The flashlight and pack-list evidence appears in the fourth passage. The original independent audit remains in `rag-iteration-b` at `d5039fc`.
 
 ### Systemic root causes
 

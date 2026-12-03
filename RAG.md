@@ -1,6 +1,6 @@
 # Gen_AI RAG
 
-`rag.ask_docs(question, topic=None)` returns `status`, `answer`, and `sources`. LM Studio first formulates brief bilingual search queries. Search interleaves their E5 rankings with original-query character TF-IDF and bilingual BM25, using the topic as a soft preference. Generation sees at most eight passages of 72 words. Qwen cites passage IDs and the application supplies the original source text and URL. The numeric check rejects quantities absent from both the question and the cited passages. Semantic support is reviewed separately.
+`rag.ask_docs(question, topic=None)` returns `status`, `answer`, and `sources`. LM Studio first formulates brief bilingual search queries. Search interleaves their E5 rankings with original-query character TF-IDF and bilingual BM25, using the topic as a soft preference. Generation sees at most eight passages of 72 words. Qwen cites passage IDs and the application supplies the original source text and URL. The numeric check rejects quantities absent from both the question and the cited passages. A separate call to the local chat model checks that the cited passages support the answer. The benchmark also assesses support independently.
 
 ## Local setup
 

@@ -4,6 +4,8 @@
 
 ## Status of measurements
 
+The coordinator subsequently ran the branch's comparison on the live E5 model. Both individual rankings found complete evidence in 4/10 cases, with different hits. See [release measurements](RAG_EVALUATION.md) for the integrated result.
+
 **The new ranker has not been measured.** This session could not run Python or reach LM Studio, because every shell command needed approval and none was granted. The baseline numbers below come from reading the trace replay `.local-models/baseline-context.json` by hand. The comparison with the new ranker is reasoning only. To measure both rankers on the same embeddings, run:
 
 ```powershell

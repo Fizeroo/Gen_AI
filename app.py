@@ -9,7 +9,7 @@ from rag import ask_docs
 from summit import ROLES, explain_prediction, predict_success
 
 SEASONS = {"Spring": "Весна", "Summer": "Лето", "Autumn": "Осень", "Winter": "Зима"}
-DEMO_QUESTION = "Как планировать акклиматизацию при подъёме на большую высоту?"
+DEMO_QUESTION = "На какой высоте ночёвки CDC отмечает риск горной болезни у неакклиматизированных людей?"
 
 
 def profile_form():
@@ -90,7 +90,7 @@ def main():
     st.caption("Можно спросить без профиля. Русский, English и частичная поддержка кыргызского.")
     include = st.checkbox("Включить сохранённый прогноз в ответ", value=False,
                           disabled=not prediction, key="include_prediction")
-    demo = st.button("Спросить об акклиматизации") if prediction else False
+    demo = st.button("Спросить о риске высоты") if prediction else False
     messages = st.session_state.setdefault("messages", [])
     for item in messages:
         with st.chat_message("user"):
